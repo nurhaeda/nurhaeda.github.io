@@ -5,7 +5,7 @@ const DB_VERSION = 1;
 const STORE_NAME = 'materials';
 const SEED_FLAG_KEY = 'guru_cerdas_math_seeded_5bab_v1';
 
-const DEFAULT_SEEDS: UploadedMaterial[] = [
+export const DEFAULT_SEEDS: UploadedMaterial[] = [
   {
     id: 'seed_bab1_eksponen',
     title: 'Modul Ajar & LKPD: Eksponen dan Logaritma',

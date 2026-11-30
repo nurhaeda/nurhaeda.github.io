@@ -1,0 +1,410 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil akun guru yang terautentikasi untuk ruang kerja Guru Cerdas SMAN 2 Pangkep.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID pemilik profil."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Alamat email terverifikasi pemilik akun."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nama tampilan guru."
+        },
+        "schoolName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nama satuan pendidikan."
+        },
+        "academicYear": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "description": "Tahun ajaran aktif."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan profil dari server."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan profil dari server."
+        }
+      },
+      "required": ["uid", "email", "displayName", "schoolName", "academicYear", "createdAt", "updatedAt"]
+    },
+    "ClassConfig": {
+      "title": "ClassConfig",
+      "description": "Pengaturan kelas X (target KKM dan status inisialisasi daftar murid).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID guru pemilik kelas."
+        },
+        "classKey": {
+          "type": "string",
+          "enum": ["XA", "XB", "XC", "XD", "XE", "XF"],
+          "description": "Kode kelas X."
+        },
+        "kkmTarget": {
+          "type": "number",
+          "description": "Target KKM kelas (0-100)."
+        },
+        "seeded": {
+          "type": "boolean",
+          "description": "Menandakan daftar murid awal sudah diinisialisasi."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan konfigurasi kelas."
+        }
+      },
+      "required": ["ownerId", "classKey", "kkmTarget", "seeded", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Data murid pada kelas tertentu.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID guru pemilik data murid."
+        },
+        "classKey": {
+          "type": "string",
+          "enum": ["XA", "XB", "XC", "XD", "XE", "XF"],
+          "description": "Kode kelas murid."
+        },
+        "nis": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Nomor Induk Siswa."
+        },
+        "nisn": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Nomor Induk Siswa Nasional."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nama lengkap murid."
+        },
+        "jk": {
+          "type": "string",
+          "enum": ["L", "P"],
+          "description": "Jenis kelamin murid."
+        },
+        "orderIndex": {
+          "type": "number",
+          "description": "Urutan indeks murid dalam kelas."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pencatatan murid."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan data murid."
+        }
+      },
+      "required": ["ownerId", "classKey", "nis", "nisn", "name", "jk", "orderIndex", "createdAt", "updatedAt"]
+    },
+    "AttendanceDay": {
+      "title": "AttendanceDay",
+      "description": "Rekap absensi harian satu kelas pada tanggal tertentu.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID guru pemilik absensi."
+        },
+        "classKey": {
+          "type": "string",
+          "enum": ["XA", "XB", "XC", "XD", "XE", "XF"],
+          "description": "Kode kelas."
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Tanggal absensi format YYYY-MM-DD."
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Materi pembelajaran pada hari tersebut."
+        },
+        "statuses": {
+          "type": "array",
+          "description": "Daftar status kehadiran per indeks murid (maks 80)."
+        },
+        "notes": {
+          "type": "array",
+          "description": "Daftar catatan kehadiran per indeks murid (maks 80)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan absensi."
+        }
+      },
+      "required": ["ownerId", "classKey", "dateKey", "topic", "statuses", "notes", "updatedAt"]
+    },
+    "StudentKkm": {
+      "title": "StudentKkm",
+      "description": "Catatan nilai KKM dan ketuntasan per bab untuk seorang murid.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID guru pemilik catatan KKM."
+        },
+        "classKey": {
+          "type": "string",
+          "enum": ["XA", "XB", "XC", "XD", "XE", "XF"],
+          "description": "Kode kelas."
+        },
+        "studentKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150,
+          "description": "Kunci unik murid (NIS atau nama)."
+        },
+        "targetKkm": {
+          "type": "number",
+          "description": "Target KKM khusus murid (0-100) atau -1 jika mengikuti kelas."
+        },
+        "bab1": {
+          "type": "number",
+          "description": "Nilai Bab 1 (0-100) atau -1 jika belum dinilai."
+        },
+        "bab2": {
+          "type": "number",
+          "description": "Nilai Bab 2 (0-100) atau -1 jika belum dinilai."
+        },
+        "bab3": {
+          "type": "number",
+          "description": "Nilai Bab 3 (0-100) atau -1 jika belum dinilai."
+        },
+        "bab4": {
+          "type": "number",
+          "description": "Nilai Bab 4 (0-100) atau -1 jika belum dinilai."
+        },
+        "bab5": {
+          "type": "number",
+          "description": "Nilai Bab 5 (0-100) atau -1 jika belum dinilai."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Catatan tindak lanjut atau remedial."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan nilai KKM."
+        }
+      },
+      "required": ["ownerId", "classKey", "studentKey", "targetKkm", "bab1", "bab2", "bab3", "bab4", "bab5", "note", "updatedAt"]
+    },
+    "ChapterProgress": {
+      "title": "ChapterProgress",
+      "description": "Progres pembelajaran, skor kuis, dan catatan per bab matematika.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID guru pemilik progres."
+        },
+        "babId": {
+          "type": "string",
+          "enum": ["bab1", "bab2", "bab3", "bab4", "bab5"],
+          "description": "Identitas bab matematika."
+        },
+        "completedTopicIds": {
+          "type": "array",
+          "description": "Daftar ID sub-topik yang selesai dipelajari (maks 30)."
+        },
+        "quizScore": {
+          "type": "number",
+          "description": "Skor kuis terakhir (-1 jika belum mengerjakan)."
+        },
+        "quizTotal": {
+          "type": "number",
+          "description": "Jumlah soal kuis terakhir."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Catatan mengajar untuk bab ini."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan progres."
+        }
+      },
+      "required": ["ownerId", "babId", "completedTopicIds", "quizScore", "quizTotal", "note", "updatedAt"]
+    },
+    "LearningMaterial": {
+      "title": "LearningMaterial",
+      "description": "Materi ajar, tautan, atau dokumen LKPD yang diunggah guru.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID guru pengunggah materi."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Judul materi ajar."
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Topik atau bab terkait."
+        },
+        "semester": {
+          "type": "string",
+          "enum": ["Gasal", "Genap"],
+          "description": "Semester materi."
+        },
+        "targetClass": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Kelas sasaran."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Deskripsi materi."
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "Nama berkas lampiran."
+        },
+        "fileType": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "MIME type berkas."
+        },
+        "fileSize": {
+          "type": "number",
+          "description": "Ukuran berkas dalam byte."
+        },
+        "fileBase64": {
+          "type": "string",
+          "maxLength": 700000,
+          "description": "Konten berkas berukuran kecil (<=500KB) dalam Base64."
+        },
+        "link": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Tautan eksternal materi."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan materi."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan materi."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "topic",
+        "semester",
+        "targetClass",
+        "description",
+        "fileName",
+        "fileType",
+        "fileSize",
+        "fileBase64",
+        "link",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil pengguna terautentikasi (PII terisolasi khusus pemilik)."
+    },
+    "/users/{userId}/classes/{classKey}": {
+      "schema": { "$ref": "#/entities/ClassConfig" },
+      "description": "Konfigurasi per kelas X (XA-XF) milik guru."
+    },
+    "/users/{userId}/classes/{classKey}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Daftar murid dalam masing-masing kelas."
+    },
+    "/users/{userId}/classes/{classKey}/attendanceDays/{dateKey}": {
+      "schema": { "$ref": "#/entities/AttendanceDay" },
+      "description": "Data absensi harian per tanggal untuk masing-masing kelas."
+    },
+    "/users/{userId}/classes/{classKey}/kkmRecords/{kkmId}": {
+      "schema": { "$ref": "#/entities/StudentKkm" },
+      "description": "Nilai KKM per bab untuk setiap murid pada masing-masing kelas."
+    },
+    "/users/{userId}/learningProgress/{babId}": {
+      "schema": { "$ref": "#/entities/ChapterProgress" },
+      "description": "Progres belajar, skor kuis, dan catatan per bab matematika."
+    },
+    "/users/{userId}/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/LearningMaterial" },
+      "description": "Perpustakaan materi ajar dan LKPD milik guru."
+    }
+  }
+}

@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 import {
   BookOpen,
   CalendarDays,
   CheckCircle2,
   ClipboardCheck,
   FileBarChart2,
+  LogOut,
   Moon,
   Sun,
   Users,
 } from 'lucide-react';
 import { AbsensiHarianView } from './components/AbsensiHarianView';
+import { AuthGate } from './components/AuthGate';
 import { DataMuridView } from './components/DataMuridView';
 import { KaldikView } from './components/KaldikView';
 import { MateriView } from './components/MateriView';
@@ -22,9 +25,32 @@ import {
   formatClassLabel,
   INITIAL_STUDENTS,
 } from './data/sman2Data';
+import { auth } from './lib/firebase';
+import {
+  addStudentToFirestore,
+  bulkImportStudentsToFirestore,
+  deleteAttendanceDayFromFirestore,
+  deleteMaterialFromFirestore,
+  deleteStudentFromFirestore,
+  ensureUserWorkspace,
+  FirestoreStudentDoc,
+  restoreDefaultStudentsInFirestore,
+  saveAttendanceDayToFirestore,
+  saveChapterProgressInFirestore,
+  saveMaterialToFirestore,
+  saveStudentKkmInFirestore,
+  subscribeClassAttendance,
+  subscribeClasses,
+  subscribeClassKkm,
+  subscribeClassStudents,
+  subscribeLearningProgress,
+  subscribeMaterials,
+  updateClassKkmTargetInFirestore,
+} from './lib/firebaseSync';
 import {
   AppTab,
   AttendanceStatus,
+  BabId,
   ClassAttendanceMap,
   ClassKey,
   KkmStoreData,
@@ -33,15 +59,7 @@ import {
   StudentRecord,
   UploadedMaterial,
 } from './types/app';
-import {
-  deleteMaterialFromDB,
-  initMaterialsDB,
-  saveMaterialToDB,
-} from './utils/materialsDb';
 
-const STORAGE_KEY = 'absensi_sman2_pangkep_2026_2027_v3';
-const PROGRESS_KEY = 'guru_cerdas_progress_v1';
-const KKM_KEY = 'guru_cerdas_kkm_v1';
 const THEME_KEY = 'guru_cerdas_theme_v1';
 
 const DEFAULT_ATTENDANCE: ClassAttendanceMap = {
@@ -59,55 +77,17 @@ const DEFAULT_PROGRESS: LearningProgress = {
   notes: {},
 };
 
-function loadSavedData(): {
-  students: Record<ClassKey, StudentRecord[]>;
-  attendance: ClassAttendanceMap;
-} {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return { students: INITIAL_STUDENTS, attendance: DEFAULT_ATTENDANCE };
-    }
-    const parsed = JSON.parse(raw);
-    return {
-      students: { ...INITIAL_STUDENTS, ...(parsed.students || {}) },
-      attendance: { ...DEFAULT_ATTENDANCE, ...(parsed.attendance || {}) },
-    };
-  } catch {
-    return { students: INITIAL_STUDENTS, attendance: DEFAULT_ATTENDANCE };
-  }
-}
-
-function loadProgress(): LearningProgress {
-  try {
-    const raw = localStorage.getItem(PROGRESS_KEY);
-    if (!raw) return DEFAULT_PROGRESS;
-    return { ...DEFAULT_PROGRESS, ...JSON.parse(raw) };
-  } catch {
-    return DEFAULT_PROGRESS;
-  }
-}
-
 const DEFAULT_KKM_STORE: KkmStoreData = {
   classTargets: { XA: 75, XB: 75, XC: 75, XD: 75, XE: 75, XF: 75 },
   records: { XA: {}, XB: {}, XC: {}, XD: {}, XE: {}, XF: {} },
 };
 
-function loadKkmStore(): KkmStoreData {
-  try {
-    const raw = localStorage.getItem(KKM_KEY);
-    if (!raw) return DEFAULT_KKM_STORE;
-    const parsed = JSON.parse(raw);
-    return {
-      classTargets: { ...DEFAULT_KKM_STORE.classTargets, ...(parsed.classTargets || {}) },
-      records: { ...DEFAULT_KKM_STORE.records, ...(parsed.records || {}) },
-    };
-  } catch {
-    return DEFAULT_KKM_STORE;
-  }
-}
-
 export default function App() {
+  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [workspaceReady, setWorkspaceReady] = useState(false);
+  const [workspaceError, setWorkspaceError] = useState<string | null>(null);
+
   const [activeTab, setActiveTab] = useState<AppTab>('materi');
   const [activeClass, setActiveClass] = useState<ClassKey>('XA');
   const [selectedDate, setSelectedDate] = useState<string>('2026-11-27');
@@ -115,17 +95,17 @@ export default function App() {
   const [dailyTopic, setDailyTopic] = useState<string>(
     'Bab 1: Eksponen dan Logaritma'
   );
+  const [savedTopicsByDate, setSavedTopicsByDate] = useState<Record<string, string>>({});
 
-  const [studentsMap, setStudentsMap] = useState<Record<ClassKey, StudentRecord[]>>(
-    () => loadSavedData().students
-  );
-  const [attendanceMap, setAttendanceMap] = useState<ClassAttendanceMap>(
-    () => loadSavedData().attendance
-  );
-  const [progress, setProgress] = useState<LearningProgress>(() => loadProgress());
-  const [kkmStore, setKkmStore] = useState<KkmStoreData>(() => loadKkmStore());
+  const [studentDocs, setStudentDocs] = useState<FirestoreStudentDoc[]>([]);
+  const [attendanceMap, setAttendanceMap] = useState<ClassAttendanceMap>(DEFAULT_ATTENDANCE);
+  const [progress, setProgress] = useState<LearningProgress>(DEFAULT_PROGRESS);
+  const [kkmStore, setKkmStore] = useState<KkmStoreData>(DEFAULT_KKM_STORE);
   const [materials, setMaterials] = useState<UploadedMaterial[]>([]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const noteDebounceRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const attendanceNoteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
@@ -144,38 +124,101 @@ export default function App() {
     }
   }, [isDark]);
 
+  // Listen to Firebase Auth state
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ students: studentsMap, attendance: attendanceMap })
-      );
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [studentsMap, attendanceMap]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-    } catch {
-      // ignore
-    }
-  }, [progress]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(KKM_KEY, JSON.stringify(kkmStore));
-    } catch {
-      // ignore
-    }
-  }, [kkmStore]);
-
-  useEffect(() => {
-    initMaterialsDB()
-      .then((list) => setMaterials(list))
-      .catch(() => setMaterials([]));
+    const unsub = onAuthStateChanged(auth, (nextUser) => {
+      setUser(nextUser);
+      setAuthReady(true);
+      if (!nextUser) {
+        setWorkspaceReady(false);
+        setWorkspaceError(null);
+        setStudentDocs([]);
+        setAttendanceMap(DEFAULT_ATTENDANCE);
+        setProgress(DEFAULT_PROGRESS);
+        setKkmStore(DEFAULT_KKM_STORE);
+        setMaterials([]);
+      }
+    });
+    return () => unsub();
   }, []);
+
+  // Initialize user workspace in Firestore once authenticated
+  useEffect(() => {
+    if (!authReady || !user) return;
+    let cancelled = false;
+    setWorkspaceReady(false);
+    setWorkspaceError(null);
+
+    ensureUserWorkspace(user)
+      .then(() => {
+        if (!cancelled) setWorkspaceReady(true);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setWorkspaceError(err instanceof Error ? err.message : String(err));
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, user]);
+
+  // Global subscriptions (classes, learning progress, materials) when workspace is ready
+  useEffect(() => {
+    if (!authReady || !user || !workspaceReady) return;
+    const uid = user.uid;
+
+    const unsubClasses = subscribeClasses(uid, (targets) => {
+      setKkmStore((prev) => ({ ...prev, classTargets: targets }));
+    });
+    const unsubProgress = subscribeLearningProgress(uid, (nextProg) => {
+      setProgress(nextProg);
+    });
+    const unsubMaterials = subscribeMaterials(uid, (nextMats) => {
+      setMaterials(nextMats);
+    });
+
+    return () => {
+      unsubClasses();
+      unsubProgress();
+      unsubMaterials();
+    };
+  }, [authReady, user, workspaceReady]);
+
+  // Active class subscriptions (students, attendanceDays, kkmRecords)
+  useEffect(() => {
+    if (!authReady || !user || !workspaceReady) return;
+    const uid = user.uid;
+
+    const unsubStudents = subscribeClassStudents(uid, activeClass, (docs) => {
+      setStudentDocs(docs);
+    });
+    const unsubAttendance = subscribeClassAttendance(uid, activeClass, (days, topics) => {
+      setAttendanceMap((prev) => ({ ...prev, [activeClass]: days }));
+      setSavedTopicsByDate(topics);
+    });
+    const unsubKkm = subscribeClassKkm(uid, activeClass, (records) => {
+      setKkmStore((prev) => ({
+        ...prev,
+        records: { ...prev.records, [activeClass]: records },
+      }));
+    });
+
+    return () => {
+      unsubStudents();
+      unsubAttendance();
+      unsubKkm();
+    };
+  }, [authReady, user, workspaceReady, activeClass]);
+
+  // Sync displayed dailyTopic when switching date or receiving saved topic
+  useEffect(() => {
+    const saved = savedTopicsByDate[selectedDate];
+    if (saved) {
+      setDailyTopic(saved);
+    }
+  }, [selectedDate, savedTopicsByDate]);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -187,133 +230,270 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toastMsg]);
 
-  const currentStudents = studentsMap[activeClass] || [];
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
+        <div className="text-center space-y-3">
+          <SchoolCrest className="w-12 h-12 mx-auto animate-pulse" />
+          <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+            Memuat aplikasi...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
-  const handleSetStatus = (studentIdx: number, status: AttendanceStatus) => {
-    setAttendanceMap((prev) => {
-      const clsData = { ...(prev[activeClass] || {}) };
-      const dayData = { ...(clsData[selectedDate] || {}) };
-      const existing = dayData[studentIdx] || { status: '', note: '' };
-      dayData[studentIdx] = { ...existing, status };
-      clsData[selectedDate] = dayData;
-      return { ...prev, [activeClass]: clsData };
-    });
+  if (!user) {
+    return <AuthGate />;
+  }
+
+  if (workspaceError) {
+    throw new Error(workspaceError);
+  }
+
+  if (!workspaceReady) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
+        <div className="text-center space-y-3">
+          <SchoolCrest className="w-12 h-12 mx-auto animate-pulse" />
+          <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+            Menyiapkan ruang kerja {APP_IDENTITY.appName}...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const uid = user.uid;
+  const currentStudents: StudentRecord[] = studentDocs.map((d) => d.record);
+
+  const handleSetStatus = async (studentIdx: number, status: AttendanceStatus) => {
+    const clsData = { ...(attendanceMap[activeClass] || {}) };
+    const dayData = { ...(clsData[selectedDate] || {}) };
+    const existing = dayData[studentIdx] || { status: '', note: '' };
+    dayData[studentIdx] = { ...existing, status };
+    clsData[selectedDate] = dayData;
+    setAttendanceMap((prev) => ({ ...prev, [activeClass]: clsData }));
+
+    await saveAttendanceDayToFirestore(
+      uid,
+      activeClass,
+      selectedDate,
+      dailyTopic,
+      dayData,
+      currentStudents.length
+    );
   };
 
   const handleSetNote = (studentIdx: number, note: string) => {
-    setAttendanceMap((prev) => {
-      const clsData = { ...(prev[activeClass] || {}) };
-      const dayData = { ...(clsData[selectedDate] || {}) };
-      const existing = dayData[studentIdx] || { status: '', note: '' };
-      dayData[studentIdx] = { ...existing, note };
-      clsData[selectedDate] = dayData;
-      return { ...prev, [activeClass]: clsData };
-    });
+    const clsData = { ...(attendanceMap[activeClass] || {}) };
+    const dayData = { ...(clsData[selectedDate] || {}) };
+    const existing = dayData[studentIdx] || { status: '', note: '' };
+    dayData[studentIdx] = { ...existing, note };
+    clsData[selectedDate] = dayData;
+    setAttendanceMap((prev) => ({ ...prev, [activeClass]: clsData }));
+
+    if (attendanceNoteTimerRef.current) clearTimeout(attendanceNoteTimerRef.current);
+    attendanceNoteTimerRef.current = setTimeout(() => {
+      void saveAttendanceDayToFirestore(
+        uid,
+        activeClass,
+        selectedDate,
+        dailyTopic,
+        dayData,
+        currentStudents.length
+      );
+    }, 450);
   };
 
-  const handleMarkAllPresent = () => {
-    setAttendanceMap((prev) => {
-      const clsData = { ...(prev[activeClass] || {}) };
-      const dayData: Record<number, { status: AttendanceStatus; note?: string }> = {};
-      currentStudents.forEach((_, idx) => {
-        const existingNote = clsData[selectedDate]?.[idx]?.note || '';
-        dayData[idx] = { status: 'H', note: existingNote };
-      });
-      clsData[selectedDate] = dayData;
-      return { ...prev, [activeClass]: clsData };
+  const handleChangeDailyTopic = (nextTopic: string) => {
+    setDailyTopic(nextTopic);
+    const dayData = attendanceMap[activeClass]?.[selectedDate];
+    if (dayData && Object.keys(dayData).length > 0) {
+      if (attendanceNoteTimerRef.current) clearTimeout(attendanceNoteTimerRef.current);
+      attendanceNoteTimerRef.current = setTimeout(() => {
+        void saveAttendanceDayToFirestore(
+          uid,
+          activeClass,
+          selectedDate,
+          nextTopic,
+          dayData,
+          currentStudents.length
+        );
+      }, 450);
+    }
+  };
+
+  const handleMarkAllPresent = async () => {
+    const dayData: Record<number, { status: AttendanceStatus; note?: string }> = {};
+    const existingDay = attendanceMap[activeClass]?.[selectedDate] || {};
+    currentStudents.forEach((_, idx) => {
+      dayData[idx] = { status: 'H', note: existingDay[idx]?.note || '' };
     });
+    setAttendanceMap((prev) => ({
+      ...prev,
+      [activeClass]: { ...(prev[activeClass] || {}), [selectedDate]: dayData },
+    }));
+
+    await saveAttendanceDayToFirestore(
+      uid,
+      activeClass,
+      selectedDate,
+      dailyTopic,
+      dayData,
+      currentStudents.length
+    );
     showToast(`Semua ${currentStudents.length} murid ${formatClassLabel(activeClass)} ditandai Hadir.`);
   };
 
-  const handleResetDay = () => {
+  const handleResetDay = async () => {
     setAttendanceMap((prev) => {
       const clsData = { ...(prev[activeClass] || {}) };
       delete clsData[selectedDate];
       return { ...prev, [activeClass]: clsData };
     });
+    await deleteAttendanceDayFromFirestore(uid, activeClass, selectedDate);
     showToast(`Absensi tanggal ${selectedDate} berhasil direset.`);
   };
 
-  const handleAddStudent = (student: StudentRecord) => {
-    setStudentsMap((prev) => ({
-      ...prev,
-      [activeClass]: [...(prev[activeClass] || []), student],
-    }));
+  const handleAddStudent = async (student: StudentRecord) => {
+    const nextOrder =
+      studentDocs.length > 0
+        ? Math.max(...studentDocs.map((d) => d.orderIndex)) + 1
+        : 0;
+    await addStudentToFirestore(uid, activeClass, student, nextOrder);
     showToast(`${student.name} ditambahkan ke ${formatClassLabel(activeClass)}.`);
   };
 
-  const handleDeleteStudent = (index: number) => {
-    const removed = currentStudents[index];
-    setStudentsMap((prev) => ({
-      ...prev,
-      [activeClass]: (prev[activeClass] || []).filter((_, i) => i !== index),
-    }));
-    if (removed) showToast(`${removed.name} dihapus dari daftar kelas.`);
+  const handleDeleteStudent = async (index: number) => {
+    const targetDoc = studentDocs[index];
+    if (!targetDoc) return;
+    await deleteStudentFromFirestore(uid, activeClass, targetDoc.id);
+    showToast(`${targetDoc.record.name} dihapus dari daftar kelas.`);
   };
 
-  const handleBulkImport = (list: StudentRecord[]) => {
-    setStudentsMap((prev) => ({
-      ...prev,
-      [activeClass]: [...(prev[activeClass] || []), ...list],
-    }));
+  const handleBulkImport = async (list: StudentRecord[]) => {
+    const startOrder =
+      studentDocs.length > 0
+        ? Math.max(...studentDocs.map((d) => d.orderIndex)) + 1
+        : 0;
+    await bulkImportStudentsToFirestore(uid, activeClass, list, startOrder);
     showToast(`${list.length} murid berhasil diimpor ke ${formatClassLabel(activeClass)}.`);
   };
 
-  const handleRestoreDefaults = () => {
-    setStudentsMap((prev) => ({
-      ...prev,
-      [activeClass]: INITIAL_STUDENTS[activeClass],
-    }));
-    showToast(`Data murid ${formatClassLabel(activeClass)} dipulihkan ke daftar awal.`);
+  const handleRestoreDefaults = async () => {
+    await restoreDefaultStudentsInFirestore(
+      uid,
+      activeClass,
+      studentDocs.map((d) => d.id)
+    );
+    showToast(
+      `Data murid ${formatClassLabel(activeClass)} dipulihkan (${INITIAL_STUDENTS[activeClass].length} murid).`
+    );
   };
 
   const handleSaveMaterial = async (item: UploadedMaterial) => {
-    await saveMaterialToDB(item);
-    setMaterials((prev) => [item, ...prev.filter((m) => m.id !== item.id)]);
+    const { syncedInline } = await saveMaterialToFirestore(uid, item);
+    if (!syncedInline) {
+      showToast(
+        'Info materi tersinkron ke cloud; lampiran >500 KB disimpan di penyimpanan perangkat lokal.'
+      );
+    }
   };
 
   const handleDeleteMaterial = async (id: string) => {
-    await deleteMaterialFromDB(id);
-    setMaterials((prev) => prev.filter((m) => m.id !== id));
+    await deleteMaterialFromFirestore(uid, id);
     showToast('Dokumen materi dihapus dari penyimpanan.');
   };
 
-  const handleToggleTopicComplete = (topicId: string) => {
-    setProgress((prev) => {
-      const exists = prev.completedTopicIds.includes(topicId);
-      const completedTopicIds = exists
-        ? prev.completedTopicIds.filter((id) => id !== topicId)
-        : [...prev.completedTopicIds, topicId];
-      return { ...prev, completedTopicIds };
+  const getBabIdFromTopicId = (topicId: string): BabId => {
+    const match = topicId.match(/^(bab[1-5])/);
+    return (match ? match[1] : 'bab1') as BabId;
+  };
+
+  const handleToggleTopicComplete = async (topicId: string) => {
+    const exists = progress.completedTopicIds.includes(topicId);
+    const nextCompleted = exists
+      ? progress.completedTopicIds.filter((id) => id !== topicId)
+      : [...progress.completedTopicIds, topicId];
+
+    setProgress((prev) => ({ ...prev, completedTopicIds: nextCompleted }));
+
+    const babId = getBabIdFromTopicId(topicId);
+    const babCompleted = nextCompleted.filter((id) => id.startsWith(babId));
+    const quiz = progress.quizResults[babId];
+    await saveChapterProgressInFirestore(uid, babId, {
+      completedTopicIds: babCompleted,
+      quizScore: quiz ? quiz.score : null,
+      quizTotal: quiz ? quiz.total : 0,
+      note: progress.notes[babId] || '',
     });
   };
 
-  const handleSaveQuizScore = (babId: string, score: number, total: number) => {
+  const handleSaveQuizScore = async (babId: string, score: number, total: number) => {
+    const typedBabId = (['bab1', 'bab2', 'bab3', 'bab4', 'bab5'].includes(babId)
+      ? babId
+      : 'bab1') as BabId;
+
     setProgress((prev) => ({
       ...prev,
       quizResults: {
         ...prev.quizResults,
-        [babId]: { score, total, updatedAt: new Date().toISOString() },
+        [typedBabId]: { score, total, updatedAt: new Date().toISOString() },
       },
     }));
+
+    const babCompleted = progress.completedTopicIds.filter((id) =>
+      id.startsWith(typedBabId)
+    );
+    await saveChapterProgressInFirestore(uid, typedBabId, {
+      completedTopicIds: babCompleted,
+      quizScore: score,
+      quizTotal: total,
+      note: progress.notes[typedBabId] || '',
+    });
     showToast(`Skor latihan disimpan: ${score}/${total}`);
   };
 
   const handleSaveNote = (babId: string, note: string) => {
+    const typedBabId = (['bab1', 'bab2', 'bab3', 'bab4', 'bab5'].includes(babId)
+      ? babId
+      : 'bab1') as BabId;
+
     setProgress((prev) => ({
       ...prev,
-      notes: { ...prev.notes, [babId]: note },
+      notes: { ...prev.notes, [typedBabId]: note },
     }));
+
+    if (noteDebounceRef.current[typedBabId]) {
+      clearTimeout(noteDebounceRef.current[typedBabId]);
+    }
+    noteDebounceRef.current[typedBabId] = setTimeout(() => {
+      const babCompleted = progress.completedTopicIds.filter((id) =>
+        id.startsWith(typedBabId)
+      );
+      const quiz = progress.quizResults[typedBabId];
+      void saveChapterProgressInFirestore(uid, typedBabId, {
+        completedTopicIds: babCompleted,
+        quizScore: quiz ? quiz.score : null,
+        quizTotal: quiz ? quiz.total : 0,
+        note,
+      });
+    }, 500);
   };
 
-  const handleUpdateClassKkmTarget = (target: number) => {
+  const handleUpdateClassKkmTarget = async (target: number) => {
     setKkmStore((prev) => ({
       ...prev,
       classTargets: { ...prev.classTargets, [activeClass]: target },
     }));
+    await updateClassKkmTargetInFirestore(uid, activeClass, target);
   };
 
-  const handleUpdateStudentKkm = (studentKey: string, nextRecord: StudentKkmRecord) => {
+  const handleUpdateStudentKkm = async (
+    studentKey: string,
+    nextRecord: StudentKkmRecord
+  ) => {
     setKkmStore((prev) => ({
       ...prev,
       records: {
@@ -324,6 +504,11 @@ export default function App() {
         },
       },
     }));
+    await saveStudentKkmInFirestore(uid, activeClass, studentKey, nextRecord);
+  };
+
+  const handleSignOut = async () => {
+    await signOut(auth);
   };
 
   const navItems: {
@@ -356,7 +541,7 @@ export default function App() {
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-                {APP_IDENTITY.schoolName} · Guru: {APP_IDENTITY.teacherName}
+                {APP_IDENTITY.schoolName} · Guru: {user.displayName || APP_IDENTITY.teacherName}
               </p>
             </div>
           </div>
@@ -371,6 +556,15 @@ export default function App() {
               title="Ubah mode gelap / terang"
             >
               {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+              title={`Keluar (${user.email || ''})`}
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Keluar</span>
             </button>
           </div>
         </div>
@@ -452,7 +646,7 @@ export default function App() {
             selectedDate={selectedDate}
             onChangeDate={setSelectedDate}
             topic={dailyTopic}
-            onChangeTopic={setDailyTopic}
+            onChangeTopic={handleChangeDailyTopic}
             onSetStatus={handleSetStatus}
             onSetNote={handleSetNote}
             onMarkAllPresent={handleMarkAllPresent}
