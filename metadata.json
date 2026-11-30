@@ -1,0 +1,8 @@
+{
+  "name": "Remix GURU CERDAS",
+  "description": "Aplikasi Daftar Hadir \u0026 Rekap Absensi Siswa Kelas X untuk Ibu NURHAEDA, S.Si., M.Si, Gr di SMAN 2 Pangkep dengan rekap harian, bulanan, cetak resmi, dan ekspor PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

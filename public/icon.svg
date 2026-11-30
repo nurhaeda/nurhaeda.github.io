@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0F172A"/>
+  <rect x="36" y="36" width="440" height="440" rx="88" fill="#1E293B" stroke="#334155" stroke-width="6"/>
+  <!-- Coordinate Grid Subtle -->
+  <path d="M128 160H384M128 256H384M128 352H384M160 128V384M256 128V384M352 128V384" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+  <!-- Exponential / Quadratic Curve -->
+  <path d="M124 352C176 346 218 300 256 228C294 156 334 136 388 134" stroke="#10B981" stroke-width="20" stroke-linecap="round"/>
+  <!-- Highlight Point -->
+  <circle cx="256" cy="228" r="18" fill="#F59E0B" stroke="#0F172A" stroke-width="6"/>
+  <!-- Math X Symbol -->
+  <text x="342" y="366" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="96" font-weight="800">X</text>
+</svg>

@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#065f46">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Daftar Hadir & Materi Matematika - SMAN 2 Pangkep (TA 2026/2027)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar untuk tabel lebar & daftar kelas */
+        .table-container::-webkit-scrollbar,
+        .no-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Animasi halus perpindahan tab */
+        .fade-in {
+            animation: fadeIn 0.22s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Styling khusus mode cetak */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                font-size: 11px;
+                padding-bottom: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-container {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #000 !important;
+                padding: 3px 4px !important;
+                color: #000 !important;
+            }
+            .status-pill {
+                border: none !important;
+                background: transparent !important;
+                color: #000 !important;
+                font-weight: bold !important;
+                padding: 0 !important;
+            }
+            @page {
+                size: landscape;
+                margin: 10mm;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-24 md:pb-10">
+
+    <!-- Notifikasi Toast (Pengganti alert) -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 no-print pointer-events-none"></div>
+
+    <!-- Header Aplikasi (Android App Bar Style) -->
+    <header class="bg-gradient-to-r from-emerald-800 via-teal-800 to-emerald-900 text-white shadow-lg sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-white/15 p-2.5 rounded-2xl border border-white/20 backdrop-blur-sm shadow-inner">
+                            <i class="fa-solid fa-square-root-variable text-xl sm:text-2xl text-emerald-200"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] font-bold uppercase tracking-wider bg-emerald-500/30 text-emerald-100 px-2 py-0.5 rounded-full border border-emerald-400/30">TA 2026/2027</span>
+                                <span class="text-[11px] text-emerald-200 hidden sm:inline">• Matematika Fase E</span>
+                            </div>
+                            <h1 class="text-base sm:text-xl font-extrabold tracking-tight leading-tight mt-0.5">ABSENSI & MATERI MATEMATIKA</h1>
+                            <p class="text-[11px] sm:text-xs text-emerald-100/90">UPT SMAN 2 Pangkep • NPSN: 40300589</p>
+                        </div>
+                    </div>
+                    <!-- Tombol Info Guru di Mobile -->
+                    <button onclick="toggleTeacherInfo()" class="md:hidden p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 border border-white/15" aria-label="Info Guru">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </button>
+                </div>
+
+                <!-- Kartu Info Guru & Kepsek -->
+                <div id="teacher-info-card" class="hidden md:block bg-white/10 rounded-xl px-4 py-2 border border-white/15 text-xs sm:text-sm backdrop-blur-xs">
+                    <div class="flex items-center gap-2 text-emerald-100">
+                        <i class="fa-solid fa-chalkboard-user text-emerald-300 w-4"></i>
+                        <span>Guru: <strong class="text-white">Nurhaeda, S.Si., M.Si.</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2 text-emerald-100 mt-0.5">
+                        <i class="fa-solid fa-user-tie text-emerald-300 w-4"></i>
+                        <span>Kepala Sekolah: <strong class="text-white">St. Rahma, S.Pd., M.Pd.</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+        
+        <!-- Kop Surat Resmi (Hanya muncul saat dicetak) -->
+        <div class="hidden print-only mb-4 border-b-2 border-black pb-2 text-center">
+            <h2 class="text-sm font-bold uppercase">Pemerintah Provinsi Sulawesi Selatan • Dinas Pendidikan</h2>
+            <h1 class="text-lg font-extrabold uppercase tracking-wide">SMA NEGERI 2 PANGKEP</h1>
+            <p class="text-xs">Alamat: Jl. As. Dg. Kalebbu No. 2 Segeri • Email: sman2@pangkep.sch.id • KP 90655 • NPSN 40300589</p>
+        </div>
+
+        <!-- Bar Kontrol Utama: Pilih Kelas & Navigasi Tab Desktop -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 mb-5 no-print">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+                <!-- Pemilih Kelas XA - XF (Horizontal Scroll di Mobile) -->
+                <div class="w-full lg:w-auto">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Rombongan Belajar (Kelas X)</label>
+                        <span class="text-[11px] text-emerald-700 font-semibold md:hidden">Geser &rarr;</span>
+                    </div>
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="class-selector">
+                        <!-- Tombol kelas dirender lewat JS -->
+                    </div>
+                </div>
+
+                <!-- Navigasi Tab Fitur Desktop (Hidden di Mobile karena pakai Android Bottom Nav) -->
+                <div class="hidden md:flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl">
+                    <button onclick="switchTab('harian')" id="tab-harian" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-emerald-700 text-white shadow-sm">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                        <span>Absensi Harian</span>
+                    </button>
+                    <button onclick="switchTab('materi')" id="tab-materi" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-book-open-reader"></i>
+                        <span>Materi Matematika</span>
+                    </button>
+                    <button onclick="switchTab('bulanan')" id="tab-bulanan" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <span>Rekap Bulanan</span>
+                    </button>
+                    <button onclick="switchTab('kaldik')" id="tab-kaldik" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-calendar-week"></i>
+                        <span>Kaldik</span>
+                    </button>
+                    <button onclick="switchTab('murid')" id="tab-murid" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-users-gear"></i>
+                        <span>Data Murid</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: INPUT DAFTAR HADIR & REKAP HARIAN                              -->
+        <!-- ===================================================================== -->
+        <section id="view-harian" class="space-y-5 fade-in">
+            <!-- Panel Pengaturan Tanggal & Info Kaldik -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                    <div class="md:col-span-4">
+                        <label for="attendance-date" class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Tanggal Pertemuan (TA 2026/2027)</label>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeDate(-1)" class="p-3 rounded-xl border border-slate-300 hover:bg-slate-100 active:scale-95 text-slate-700 transition" title="Hari Sebelumnya">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <input type="date" id="attendance-date" min="2026-07-01" max="2027-07-31" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                            <button onclick="changeDate(1)" class="p-3 rounded-xl border border-slate-300 hover:bg-slate-100 active:scale-95 text-slate-700 transition" title="Hari Berikutnya">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-4">
+                        <label for="subject-input" class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Topik Matematika / Jam Ke-</label>
+                        <input type="text" id="subject-input" value="Matematika — Eksponen & Logaritma (Jam 1-3)" placeholder="Contoh: Fungsi Kuadrat / Jam 1-2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+
+                    <div class="md:col-span-4 flex flex-wrap gap-2 justify-start md:justify-end">
+                        <button onclick="markAllPresent()" class="flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Semua Hadir</span>
+                        </button>
+                        <button onclick="clearDailyAttendance()" class="flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-sm font-semibold transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banner Status Kalender Pendidikan untuk Tanggal Terpilih -->
+                <div id="kaldik-status-banner" class="mt-4 p-3.5 rounded-xl border flex items-start gap-3">
+                    <!-- Diisi secara dinamis oleh JS -->
+                </div>
+            </div>
+
+            <!-- Kartu Ringkasan Rekap Harian -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-slate-500 uppercase">Total Murid</div>
+                    <div class="mt-1 flex items-baseline justify-between">
+                        <span id="stat-daily-total" class="text-2xl font-extrabold text-slate-800">0</span>
+                        <span id="stat-daily-gender" class="text-xs text-slate-500 font-medium">L: 0 | P: 0</span>
+                    </div>
+                </div>
+                <div class="bg-emerald-50 rounded-2xl p-3.5 sm:p-4 border border-emerald-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-emerald-700 uppercase">Hadir (H)</div>
+                    <div class="mt-1 flex items-baseline justify-between">
+                        <span id="stat-daily-h" class="text-2xl font-extrabold text-emerald-700">0</span>
+                        <span id="stat-daily-hpct" class="text-xs font-bold text-emerald-600">0%</span>
+                    </div>
+                </div>
+                <div class="bg-amber-50 rounded-2xl p-3.5 sm:p-4 border border-amber-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-amber-700 uppercase">Sakit (S)</div>
+                    <div class="mt-1 flex items-baseline justify-between">
+                        <span id="stat-daily-s" class="text-2xl font-extrabold text-amber-700">0</span>
+                        <span class="text-xs text-amber-600">Murid</span>
+                    </div>
+                </div>
+                <div class="bg-blue-50 rounded-2xl p-3.5 sm:p-4 border border-blue-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-blue-700 uppercase">Izin (I)</div>
+                    <div class="mt-1 flex items-baseline justify-between">
+                        <span id="stat-daily-i" class="text-2xl font-extrabold text-blue-700">0</span>
+                        <span class="text-xs text-blue-600">Murid</span>
+                    </div>
+                </div>
+                <div class="bg-rose-50 rounded-2xl p-3.5 sm:p-4 border border-rose-200 shadow-sm col-span-2 sm:col-span-1">
+                    <div class="text-[11px] font-bold text-rose-700 uppercase">Alpa (A)</div>
+                    <div class="mt-1 flex items-baseline justify-between">
+                        <span id="stat-daily-a" class="text-2xl font-extrabold text-rose-700">0</span>
+                        <span class="text-xs text-rose-600">Tanpa Ket.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Daftar Hadir Harian -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-container">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">
+                            Daftar Hadir Harian — Kelas <span id="daily-class-label" class="text-emerald-700">X.A</span>
+                        </h3>
+                        <p id="daily-date-formatted" class="text-xs text-slate-500 mt-0.5">Jumat, 27 November 2026</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <div class="relative flex-1 sm:flex-none">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="search-student" onkeyup="renderDailyTable()" placeholder="Cari nama / NISN..." class="w-full sm:w-56 pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium transition flex items-center gap-2">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Cetak</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto table-container">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                                <th class="py-3 px-3 text-center w-12">No</th>
+                                <th class="py-3 px-3 w-24 hidden sm:table-cell">NIS</th>
+                                <th class="py-3 px-3 w-28 hidden md:table-cell">NISN</th>
+                                <th class="py-3 px-3 min-w-[160px]">Nama Peserta Didik</th>
+                                <th class="py-3 px-3 text-center w-14">JK</th>
+                                <th class="py-3 px-3 text-center w-72 no-print">Pilih Kehadiran</th>
+                                <th class="py-3 px-3 text-center w-24">Status</th>
+                                <th class="py-3 px-3 min-w-[140px]">Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="daily-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Blok Tanda Tangan Cetak -->
+                <div class="hidden print-only mt-8 px-6 pb-4">
+                    <div class="grid grid-cols-2 gap-8 text-xs">
+                        <div class="text-center">
+                            <p>Mengetahui,</p>
+                            <p class="font-semibold">Kepala UPT SMAN 2 Pangkep</p>
+                            <div class="h-16"></div>
+                            <p class="font-bold underline">St. Rahma, S.Pd., M.Pd.</p>
+                        </div>
+                        <div class="text-center">
+                            <p>Segeri, <span class="print-date-now"></span></p>
+                            <p class="font-semibold">Guru Mata Pelajaran Matematika</p>
+                            <div class="h-16"></div>
+                            <p class="font-bold underline">Nurhaeda, S.Si., M.Si.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: MATERI & MODUL AJAR MATEMATIKA (UPLOAD FILE, VIDEO & LATIHAN)  -->
+        <!-- ===================================================================== -->
+        <section id="view-materi" class="hidden space-y-5 fade-in">
+            <!-- Header & Tombol Upload Materi -->
+            <div class="bg-gradient-to-br from-emerald-900 via-teal-800 to-emerald-800 rounded-2xl p-5 sm:p-6 text-white shadow-md">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs font-semibold text-emerald-100 mb-2">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                            <span>Kurikulum Merdeka • Fase E (Kelas X)</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Bank Materi & Modul Matematika</h2>
+                        <p class="text-xs sm:text-sm text-emerald-100/90 mt-1 max-w-2xl">
+                            Unggah modul PDF, lembar kerja (LKPD), presentasi, foto pembahasan soal, atau tautan video pembelajaran Matematika untuk seluruh kelas X.A – X.F. Tersimpan aman di perangkat Anda.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5 shrink-0">
+                        <button onclick="openUploadMateriModal()" class="w-full sm:w-auto justify-center px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 font-bold text-sm shadow-lg transition flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up text-base"></i>
+                            <span>Upload Materi Baru</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistik Materi -->
+                <div class="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/15 text-center sm:text-left">
+                    <div class="bg-white/10 rounded-xl p-3">
+                        <span class="text-[11px] uppercase text-emerald-200 font-semibold block">Total Modul</span>
+                        <span id="stat-materi-total" class="text-lg sm:text-xl font-extrabold">0</span>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-3">
+                        <span class="text-[11px] uppercase text-emerald-200 font-semibold block">Semester Gasal</span>
+                        <span id="stat-materi-gasal" class="text-lg sm:text-xl font-extrabold">0</span>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-3">
+                        <span class="text-[11px] uppercase text-emerald-200 font-semibold block">Semester Genap</span>
+                        <span id="stat-materi-genap" class="text-lg sm:text-xl font-extrabold">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter & Pencarian Materi -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+                <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                    <!-- Filter Bab Matematika -->
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="materi-topic-filters">
+                        <button onclick="setMateriFilter('ALL')" data-filter="ALL" class="materi-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white whitespace-nowrap">Semua Bab</button>
+                        <button onclick="setMateriFilter('Eksponen & Logaritma')" data-filter="Eksponen & Logaritma" class="materi-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Eksponen & Logaritma</button>
+                        <button onclick="setMateriFilter('Barisan & Deret')" data-filter="Barisan & Deret" class="materi-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Barisan & Deret</button>
+                        <button onclick="setMateriFilter('Vektor & Operasinya')" data-filter="Vektor & Operasinya" class="materi-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Vektor</button>
+                        <button onclick="setMateriFilter('Trigonometri')" data-filter="Trigonometri" class="materi-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Trigonometri</button>
+                        <button onclick="setMateriFilter('Sistem Persamaan & Pertidaksamaan')" data-filter="Sistem Persamaan & Pertidaksamaan" class="materi-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">SPLTV & SPtLDV</button>
+                        <button onclick="setMateriFilter('Fungsi Kuadrat')" data-filter="Fungsi Kuadrat" class="materi-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Fungsi Kuadrat</button>
+                        <button onclick="setMateriFilter('Statistika & Peluang')" data-filter="Statistika & Peluang" class="materi-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Statistika & Peluang</button>
+                    </div>
+
+                    <!-- Pencarian Judul Materi -->
+                    <div class="relative w-full md:w-64 shrink-0">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-materi" onkeyup="renderMateriList()" placeholder="Cari judul modul / rumus..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Materi Matematika -->
+            <div id="materi-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Dirender secara dinamis dari IndexedDB -->
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: REKAP KEHADIRAN BULANAN (SESUAI KALDIK 2026/2027)              -->
+        <!-- ===================================================================== -->
+        <section id="view-bulanan" class="hidden space-y-5 fade-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div>
+                            <label for="monthly-select" class="block text-xs font-bold text-slate-500 uppercase mb-1">Pilih Bulan (TA 2026/2027)</label>
+                            <select id="monthly-select" onchange="renderMonthlyRecap()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="2026-07">Juli 2026 (Semester Gasal)</option>
+                                <option value="2026-08">Agustus 2026 (Semester Gasal)</option>
+                                <option value="2026-09">September 2026 (Semester Gasal)</option>
+                                <option value="2026-10">Oktober 2026 (Semester Gasal)</option>
+                                <option value="2026-11" selected>November 2026 (Semester Gasal)</option>
+                                <option value="2026-12">Desember 2026 (Semester Gasal)</option>
+                                <option value="2027-01">Januari 2027 (Semester Genap)</option>
+                                <option value="2027-02">Februari 2027 (Semester Genap)</option>
+                                <option value="2027-03">Maret 2027 (Semester Genap)</option>
+                                <option value="2027-04">April 2027 (Semester Genap)</option>
+                                <option value="2027-05">Mei 2027 (Semester Genap)</option>
+                                <option value="2027-06">Juni 2027 (Semester Genap)</option>
+                            </select>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2">
+                            <span class="block text-xs text-emerald-700 font-medium">Hari Efektif Kaldik SMA</span>
+                            <span id="monthly-effective-info" class="text-sm font-bold text-emerald-900">21 Hari Efektif</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="exportMonthlyCSV()" class="flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>Unduh Excel / CSV</span>
+                        </button>
+                        <button onclick="window.print()" class="flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Cetak Rekap</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Rekap Bulanan Lengkap -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-container">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">
+                            REKAPITULASI KEHADIRAN BULANAN — KELAS <span id="monthly-class-label" class="text-emerald-700">X.A</span>
+                        </h3>
+                        <p id="monthly-subtitle" class="text-xs text-slate-500">Bulan: November 2026 • Tahun Pelajaran 2026/2027</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> H: Hadir</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> S: Sakit</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> I: Izin</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> A: Alpa</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-200 border border-red-400"></span> Libur Kaldik</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto table-container">
+                    <table class="w-full text-left border-collapse text-xs" id="monthly-recap-table">
+                        <thead id="monthly-table-head">
+                            <!-- Diisi oleh JS -->
+                        </thead>
+                        <tbody id="monthly-table-body" class="divide-y divide-slate-200">
+                            <!-- Diisi oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Tanda Tangan Resmi untuk Cetak Rekap Bulanan -->
+                <div class="p-5 sm:p-6 bg-slate-50/70 border-t border-slate-200">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 text-xs sm:text-sm">
+                        <div class="text-center">
+                            <p class="text-slate-600">Mengetahui,</p>
+                            <p class="font-semibold text-slate-800">Kepala UPT SMAN 2 Pangkep</p>
+                            <div class="h-16"></div>
+                            <p class="font-bold underline text-slate-900">St. Rahma, S.Pd., M.Pd.</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-slate-600">Segeri, <span id="monthly-sign-date">Akhir Bulan</span></p>
+                            <p class="font-semibold text-slate-800">Guru Mata Pelajaran Matematika</p>
+                            <div class="h-16"></div>
+                            <p class="font-bold underline text-slate-900">Nurhaeda, S.Si., M.Si.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: KALENDER PENDIDIKAN PROVINSI SULAWESI SELATAN 2026/2027        -->
+        <!-- ===================================================================== -->
+        <section id="view-kaldik" class="hidden space-y-5 fade-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-slate-200">
+                    <div>
+                        <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Peraturan Kepala Dinas Pendidikan Prov. SulSel No. 188.4/5465/DISDIK</span>
+                        <h3 class="text-lg font-bold text-slate-800 mt-0.5">Kalender Pendidikan Jenjang SMA (5 Hari Sekolah) — TA 2026/2027</h3>
+                        <p class="text-xs text-slate-500">Total 207 Hari Efektif dalam 1 Tahun (102 Hari Semester Gasal & 105 Hari Semester Genap)</p>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Hari Efektif Per Bulan -->
+                <div class="mt-5">
+                    <h4 class="text-sm font-bold text-slate-700 mb-3">1. Perhitungan Hari Efektif Belajar Per Bulan</h4>
+                    <div class="overflow-x-auto table-container">
+                        <table class="w-full text-xs text-left border-collapse border border-slate-200">
+                            <thead class="bg-emerald-800 text-white">
+                                <tr>
+                                    <th class="p-2.5 border border-emerald-700">Semester</th>
+                                    <th class="p-2.5 border border-emerald-700">Bulan & Tahun</th>
+                                    <th class="p-2.5 border border-emerald-700 text-center">Hari Belajar Efektif</th>
+                                    <th class="p-2.5 border border-emerald-700 text-center">Kegiatan Khusus</th>
+                                    <th class="p-2.5 border border-emerald-700 text-center">Total Hari Efektif</th>
+                                    <th class="p-2.5 border border-emerald-700">Keterangan Agenda / Libur</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kaldik-summary-body" class="divide-y divide-slate-200">
+                                <!-- Diisi JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Daftar Agenda Penting & Hari Libur Resmi -->
+                <div class="mt-6">
+                    <h4 class="text-sm font-bold text-slate-700 mb-3">2. Uraian Kegiatan & Hari Libur Umum/Khusus</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="kaldik-events-grid">
+                        <!-- Diisi JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 5: KELOLA DATA MURID (XA - XF)                                    -->
+        <!-- ===================================================================== -->
+        <section id="view-murid" class="hidden space-y-5 fade-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-slate-200">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">Manajemen Data Murid Kelas <span id="manage-class-label" class="text-emerald-700">X.A</span></h3>
+                        <p class="text-xs text-slate-500">Kelola daftar nama peserta didik kelas X.A hingga X.F untuk SMAN 2 Pangkep.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="resetToDefaultData()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                            <i class="fa-solid fa-database"></i>
+                            <span>Pulihkan Data Awal</span>
+                        </button>
+                        <button onclick="openBulkImportModal()" class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-import"></i>
+                            <span>Impor Massal</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Tambah Murid Satuan -->
+                <form onsubmit="addSingleStudent(event)" class="mt-4 bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">NIS</label>
+                        <input type="text" id="new-nis" placeholder="26.10xxx" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">NISN</label>
+                        <input type="text" id="new-nisn" placeholder="011xxxxxxx" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Murid *</label>
+                        <input type="text" id="new-name" required placeholder="Nama Lengkap" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    </div>
+                    <div class="sm:col-span-1">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">JK</label>
+                        <select id="new-jk" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                            <option value="L">L</option>
+                            <option value="P">P</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="w-full py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Tambah
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Tabel Daftar Murid Kelas Aktif -->
+                <div class="mt-5 overflow-x-auto table-container">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                                <th class="py-2.5 px-3 text-center w-12">No</th>
+                                <th class="py-2.5 px-3 w-28">NIS</th>
+                                <th class="py-2.5 px-3 w-32">NISN</th>
+                                <th class="py-2.5 px-3">Nama Peserta Didik</th>
+                                <th class="py-2.5 px-3 text-center w-16">JK</th>
+                                <th class="py-2.5 px-3 text-center w-24">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="manage-students-body" class="divide-y divide-slate-100">
+                            <!-- Diisi JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- NAVIGASI BAWAH KHUSUS ANDROID / MOBILE                                -->
+    <!-- ===================================================================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] z-40 no-print">
+        <div class="grid grid-cols-5 h-16">
+            <button onclick="switchTab('harian')" id="mob-tab-harian" class="mob-tab-btn flex flex-col items-center justify-center gap-1 text-emerald-700 font-bold">
+                <i class="fa-solid fa-clipboard-check text-lg"></i>
+                <span class="text-[10px]">Absensi</span>
+            </button>
+            <button onclick="switchTab('materi')" id="mob-tab-materi" class="mob-tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium">
+                <i class="fa-solid fa-book-open-reader text-lg"></i>
+                <span class="text-[10px]">Materi</span>
+            </button>
+            <button onclick="switchTab('bulanan')" id="mob-tab-bulanan" class="mob-tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium">
+                <i class="fa-solid fa-calendar-days text-lg"></i>
+                <span class="text-[10px]">Rekap</span>
+            </button>
+            <button onclick="switchTab('kaldik')" id="mob-tab-kaldik" class="mob-tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium">
+                <i class="fa-solid fa-calendar-week text-lg"></i>
+                <span class="text-[10px]">Kaldik</span>
+            </button>
+            <button onclick="switchTab('murid')" id="mob-tab-murid" class="mob-tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium">
+                <i class="fa-solid fa-users-gear text-lg"></i>
+                <span class="text-[10px]">Murid</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL UPLOAD MATERI MATEMATIKA                                        -->
+    <!-- ===================================================================== -->
+    <div id="upload-materi-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Upload Materi Matematika</h3>
+                        <p class="text-[11px] text-slate-500">Mendukung PDF, Word/PPT, Gambar Soal, atau Link Video</p>
+                    </div>
+                </div>
+                <button onclick="closeUploadMateriModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleUploadMateri(event)" class="mt-4 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Judul Modul / Materi *</label>
+                    <input type="text" id="mat-title" required placeholder="Contoh: Modul 1 - Sifat-Sifat Eksponen & Bentuk Akar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Bab / Topik Matematika *</label>
+                        <select id="mat-topic" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="Eksponen & Logaritma">Eksponen & Logaritma</option>
+                            <option value="Barisan & Deret">Barisan & Deret</option>
+                            <option value="Vektor & Operasinya">Vektor & Operasinya</option>
+                            <option value="Trigonometri">Trigonometri</option>
+                            <option value="Sistem Persamaan & Pertidaksamaan">Sistem Persamaan & Pertidaksamaan</option>
+                            <option value="Fungsi Kuadrat">Fungsi Kuadrat</option>
+                            <option value="Statistika & Peluang">Statistika & Peluang</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Semester & Target Kelas</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="mat-semester" class="px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                                <option value="Gasal">Sem. Gasal</option>
+                                <option value="Genap">Sem. Genap</option>
+                            </select>
+                            <select id="mat-target-class" class="px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                                <option value="Semua Kelas X">Semua X.A-F</option>
+                                <option value="Kelas X.A">Kelas X.A</option>
+                                <option value="Kelas X.B">Kelas X.B</option>
+                                <option value="Kelas X.C">Kelas X.C</option>
+                                <option value="Kelas X.D">Kelas X.D</option>
+                                <option value="Kelas X.E">Kelas X.E</option>
+                                <option value="Kelas X.F">Kelas X.F</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Ringkasan Materi / Rumus Penting / Instruksi Tugas</label>
+                    <textarea id="mat-desc" rows="3" placeholder="Tuliskan ringkasan konsep, rumus kunci, atau instruksi pengerjaan latihan untuk murid..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+                </div>
+
+                <!-- Area Drag & Drop / Pilih File dari HP Android -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Pilih File Modul (PDF, DOCX, PPTX, Gambar JPG/PNG)</label>
+                    <label for="mat-file" class="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-emerald-300 rounded-2xl bg-emerald-50/50 hover:bg-emerald-50 cursor-pointer transition">
+                        <i class="fa-solid fa-file-arrow-up text-2xl text-emerald-600 mb-1.5"></i>
+                        <span id="mat-file-label" class="text-xs font-semibold text-emerald-800 text-center">Ketuk untuk memilih file dari memori HP / Laptop</span>
+                        <span class="text-[11px] text-slate-500 mt-0.5">Maksimal disarankan 15 MB per file</span>
+                        <input type="file" id="mat-file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.webp" onchange="onFileSelected(this)" class="hidden">
+                    </label>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tautan Video YouTube / Google Drive (Opsional)</label>
+                    <input type="url" id="mat-link" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <div class="pt-2 flex gap-2.5">
+                    <button type="button" onclick="closeUploadMateriModal()" class="flex-1 py-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-600 hover:bg-slate-50">Batal</button>
+                    <button type="submit" id="btn-submit-materi" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Simpan Materi</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL PRATINJAU (PREVIEW) MATERI MATEMATIKA                           -->
+    <!-- ===================================================================== -->
+    <div id="preview-materi-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-4xl w-full h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="pr-4">
+                    <span id="prev-topic" class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Bab</span>
+                    <h3 id="prev-title" class="text-sm sm:text-base font-bold text-slate-800 mt-1 line-clamp-1">Judul Materi</h3>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="prev-download-btn" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Unduh</span>
+                    </button>
+                    <button onclick="closePreviewModal()" class="p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="prev-body" class="flex-1 overflow-auto p-4 bg-slate-100 flex flex-col items-center justify-center">
+                <!-- Konten PDF / Gambar / Ringkasan dirender di sini -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Impor Massal Nama Murid -->
+    <div id="bulk-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <h3 class="text-base font-bold text-slate-800">Impor Daftar Murid Kelas <span id="modal-class-name" class="text-emerald-700"></span></h3>
+                <button onclick="closeBulkImportModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="mt-4 space-y-3">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Tempelkan daftar murid di bawah ini (satu baris per murid) dengan format:<br>
+                    <code class="bg-slate-100 px-1.5 py-0.5 rounded text-emerald-800 font-semibold">NIS;NISN;Nama Lengkap;JK</code> atau cukup <code class="bg-slate-100 px-1.5 py-0.5 rounded text-emerald-800 font-semibold">Nama Lengkap;JK</code>
+                </p>
+                <textarea id="bulk-textarea" rows="7" placeholder="Contoh:&#10;26.10001;0112345678;AHMAD FAUZAN;L&#10;26.10002;0112345679;SITI AISYAH;P" class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+            </div>
+            <div class="mt-5 flex justify-end gap-2">
+                <button onclick="closeBulkImportModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+                <button onclick="processBulkImport()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">Simpan Daftar Murid</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DATA KALENDER PENDIDIKAN PROV. SULAWESI SELATAN TA 2026/2027 (5 HARI)
+        // =========================================================================
+        const KALDIK_HOLIDAYS = {
+            "2026-08-17": { label: "HUT Kemerdekaan RI ke-81" },
+            "2026-08-25": { label: "Maulid Nabi Muhammad SAW 1448 H" },
+            "2026-12-21": { label: "Libur Akhir Semester Gasal" },
+            "2026-12-22": { label: "Libur Akhir Semester Gasal" },
+            "2026-12-23": { label: "Libur Akhir Semester Gasal" },
+            "2026-12-24": { label: "Cuti Bersama Hari Raya Natal" },
+            "2026-12-25": { label: "Hari Raya Natal" },
+            "2026-12-28": { label: "Libur Akhir Semester Gasal" },
+            "2026-12-29": { label: "Libur Akhir Semester Gasal" },
+            "2026-12-30": { label: "Libur Akhir Semester Gasal" },
+            "2026-12-31": { label: "Libur Akhir Semester Gasal" },
+            "2027-01-01": { label: "Tahun Baru Masehi 2027" },
+            "2027-01-05": { label: "Isra' Mi'raj Nabi Muhammad SAW 1448 H" },
+            "2027-02-08": { label: "Tahun Baru Imlek 2578" },
+            "2027-02-10": { label: "Perkiraan Awal Puasa Ramadhan 1448 H" },
+            "2027-03-08": { label: "Cuti Bersama Hari Suci Nyepi" },
+            "2027-03-09": { label: "Hari Suci Nyepi Tahun Baru Saka 1949" },
+            "2027-03-10": { label: "Hari Raya Idul Fitri 1448 H" },
+            "2027-03-11": { label: "Hari Raya Idul Fitri 1448 H" },
+            "2027-03-12": { label: "Cuti Bersama Idul Fitri 1448 H" },
+            "2027-03-26": { label: "Wafat Isa Al Masih" },
+            "2027-05-06": { label: "Kenaikan Isa Al Masih" },
+            "2027-05-17": { label: "Hari Raya Idul Adha 1448 H" },
+            "2027-05-21": { label: "Hari Raya Waisak 2571 BE" },
+            "2027-06-01": { label: "Hari Lahir Pancasila" },
+            "2027-06-07": { label: "Tahun Baru Islam 1449 H" },
+            "2027-06-21": { label: "Libur Akhir Semester Genap" },
+            "2027-06-22": { label: "Libur Akhir Semester Genap" },
+            "2027-06-23": { label: "Libur Akhir Semester Genap" },
+            "2027-06-24": { label: "Libur Akhir Semester Genap" },
+            "2027-06-25": { label: "Libur Akhir Semester Genap" },
+            "2027-06-28": { label: "Libur Akhir Semester Genap" },
+            "2027-06-29": { label: "Libur Akhir Semester Genap" },
+            "2027-06-30": { label: "Libur Akhir Semester Genap" }
+        };
+
+        const KALDIK_ACTIVITIES = {
+            "2026-07-13": "Hari Pertama Masuk Sekolah & Pembukaan MPLS",
+            "2026-07-14": "Masa Pengenalan Lingkungan Sekolah (MPLS)",
+            "2026-07-15": "Masa Pengenalan Lingkungan Sekolah (MPLS)",
+            "2026-07-16": "Masa Pengenalan Lingkungan Sekolah (MPLS)",
+            "2026-07-17": "Penutupan MPLS",
+            "2026-10-26": "Pelaksanaan Tes Kemampuan Akademik (TKA)",
+            "2026-10-27": "Pelaksanaan Tes Kemampuan Akademik (TKA)",
+            "2026-10-28": "Pelaksanaan Tes Kemampuan Akademik (TKA)",
+            "2026-10-29": "Pelaksanaan Tes Kemampuan Akademik (TKA)",
+            "2026-10-30": "Pelaksanaan Tes Kemampuan Akademik (TKA)",
+            "2026-11-02": "Pelaksanaan Tes Kemampuan Akademik (TKA)",
+            "2026-11-03": "Pelaksanaan Tes Kemampuan Akademik (TKA)",
+            "2026-11-04": "Pelaksanaan Tes Kemampuan Akademik (TKA)",
+            "2026-11-05": "Pelaksanaan Tes Kemampuan Akademik (TKA)",
+            "2026-12-18": "Penyerahan Buku Laporan Hasil Belajar (Rapor) Semester Gasal",
+            "2027-01-04": "Hari Pertama Masuk Semester Genap",
+            "2027-06-18": "Penyerahan Buku Laporan Hasil Belajar (Rapor) Semester Genap"
+        };
+
+        const KALDIK_MONTHLY_SUMMARY = [
+            { sem: "Gasal", bulan: "Juli 2026", efektif: 10, khusus: 5, total: 15, ket: "MPLS (13-17 Juli), KBM dimulai 20 Juli 2026" },
+            { sem: "Gasal", bulan: "Agustus 2026", efektif: 19, khusus: 0, total: 19, ket: "Libur HUT RI (17 Agt) & Maulid Nabi (25 Agt)" },
+            { sem: "Gasal", bulan: "September 2026", efektif: 22, khusus: 0, total: 22, ket: "Hari Belajar Efektif Penuh (5 Hari Sekolah)" },
+            { sem: "Gasal", bulan: "Oktober 2026", efektif: 17, khusus: 5, total: 22, ket: "Pelaksanaan TKA SMA (26-30 Okt)" },
+            { sem: "Gasal", bulan: "November 2026", efektif: 17, khusus: 4, total: 21, ket: "Lanjutan TKA SMA (2-5 Nov)" },
+            { sem: "Gasal", bulan: "Desember 2026", efektif: 13, khusus: 1, total: 14, ket: "Penyerahan Rapor (18 Des), Libur Semester (21-31 Des)" },
+            { sem: "Genap", bulan: "Januari 2027", efektif: 19, khusus: 0, total: 19, ket: "Awal Semester Genap (4 Jan), Libur Tahun Baru & Isra' Mi'raj" },
+            { sem: "Genap", bulan: "Februari 2027", efektif: 18, khusus: 0, total: 18, ket: "Libur Tahun Baru Imlek (8 Feb) & Awal Ramadhan (10 Feb)" },
+            { sem: "Genap", bulan: "Maret 2027", efektif: 17, khusus: 0, total: 17, ket: "Libur Nyepi & Idul Fitri (8-12 Mar), Wafat Isa Al Masih (26 Mar)" },
+            { sem: "Genap", bulan: "April 2027", efektif: 22, khusus: 0, total: 22, ket: "Hari Belajar Efektif Penuh (5 Hari Sekolah)" },
+            { sem: "Genap", bulan: "Mei 2027", efektif: 18, khusus: 0, total: 18, ket: "Libur Kenaikan Isa Al Masih, Idul Adha & Waisak" },
+            { sem: "Genap", bulan: "Juni 2027", efektif: 11, khusus: 1, total: 12, ket: "Penyerahan Rapor (18 Jun), Libur Akhir TA (21-30 Jun)" }
+        ];
+
+        // =========================================================================
+        // 2. DATA MURID LENGKAP KELAS X.A - X.F
+        // =========================================================================
+        const INITIAL_STUDENTS = {
+            "XA": [
+                { nis: "26.10002", nisn: "0119070433", name: "ABIB AL RIZKY", jk: "L" },
+                { nis: "26.10014", nisn: "0102568981", name: "ALDA", jk: "P" },
+                { nis: "26.10018", nisn: "0119264301", name: "ALYA PUTRI", jk: "P" },
+                { nis: "26.10019", nisn: "0113479165", name: "AMANDA AYU AGUSTIN", jk: "P" },
+                { nis: "26.10023", nisn: "0113672385", name: "ANDI AHMAD ALIF", jk: "L" },
+                { nis: "26.10026", nisn: "0107090037", name: "ANDI ARJUN", jk: "L" },
+                { nis: "26.10031", nisn: "0101645513", name: "ANDI FIKRI HAIKAL", jk: "L" },
+                { nis: "26.10035", nisn: "0113030848", name: "ANDI RISKA AMALIA", jk: "P" },
+                { nis: "26.10038", nisn: "0107168889", name: "ANNISA KHOIRUNISA", jk: "P" },
+                { nis: "26.10040", nisn: "0112202636", name: "AQILA PUTRI RAMADHANI", jk: "P" },
+                { nis: "26.10055", nisn: "0101786557", name: "AYU ANDIRA", jk: "P" },
+                { nis: "26.10064", nisn: "0119198229", name: "EKA APRILIANTI", jk: "P" },
+                { nis: "26.10073", nisn: "0117873440", name: "FIKRI RAMADHAN", jk: "L" },
+                { nis: "26.10079", nisn: "0106072579", name: "HARYANTI", jk: "P" },
+                { nis: "26.10087", nisn: "0107428430", name: "ILHAM", jk: "L" },
+                { nis: "26.10089", nisn: "0103152398", name: "INDAH PERMATASARI", jk: "P" },
+                { nis: "26.10093", nisn: "0112572940", name: "JIHAN FAHIRA", jk: "P" },
+                { nis: "26.10104", nisn: "0111910935", name: "M. ALIF PRATAMA", jk: "L" },
+                { nis: "26.10112", nisn: "0109840940", name: "MAULANA", jk: "L" },
+                { nis: "26.10118", nisn: "0115165902", name: "MUH. ADITYA", jk: "L" },
+                { nis: "26.10124", nisn: "0112640153", name: "MUH. FAUZAN", jk: "L" },
+                { nis: "26.10134", nisn: "0105390282", name: "MUH. RISKI", jk: "L" },
+                { nis: "26.10142", nisn: "0118802203", name: "MUHAMMAD FADHIL", jk: "L" },
+                { nis: "26.10150", nisn: "0118345724", name: "NADIA PUTRI", jk: "P" },
+                { nis: "26.10154", nisn: "0107381814", name: "NAJWA AULIA", jk: "P" },
+                { nis: "26.10162", nisn: "0112465828", name: "NISA AULIA", jk: "P" },
+                { nis: "26.10169", nisn: "0113477041", name: "NUR ALYA", jk: "P" },
+                { nis: "26.10176", nisn: "0118207136", name: "NUR FADILLAH", jk: "P" },
+                { nis: "26.10186", nisn: "0115089262", name: "NURFAIZAH", jk: "P" },
+                { nis: "26.10197", nisn: "0112770072", name: "NURLINDA", jk: "P" },
+                { nis: "26.10207", nisn: "0101465814", name: "RABIATUL ADAWIYAH", jk: "P" },
+                { nis: "26.10216", nisn: "0108313507", name: "RESKI AMALIA", jk: "P" },
+                { nis: "26.10224", nisn: "0113987826", name: "RISKA", jk: "P" },
+                { nis: "26.10236", nisn: "0111270867", name: "SALSABILA", jk: "P" },
+                { nis: "26.10248", nisn: "0114021922", name: "ST. AISYAH", jk: "P" },
+                { nis: "26.10258", nisn: "0117739434", name: "ZAHRA AMALIA", jk: "P" }
+            ],
+            "XB": [
+                { nis: "26.10004", nisn: "0119065588", name: "ADELIA PUTRI", jk: "P" },
+                { nis: "26.10009", nisn: "0105302863", name: "AHMAD RIZKY", jk: "L" },
+                { nis: "26.10016", nisn: "0119868913", name: "ALIFIA PUTRI", jk: "P" },
+                { nis: "26.10021", nisn: "0114411358", name: "AMELIA", jk: "P" },
+                { nis: "26.10025", nisn: "0107265864", name: "ANDI ALIF", jk: "L" },
+                { nis: "26.10028", nisn: "0116419112", name: "ANDI BESSE", jk: "P" },
+                { nis: "26.10034", nisn: "0117914474", name: "ANDI MUH. FAHRI", jk: "L" },
+                { nis: "26.10039", nisn: "0112202635", name: "APRILIA", jk: "P" },
+                { nis: "26.10045", nisn: "0119248292", name: "ASRIANI", jk: "P" },
+                { nis: "26.10049", nisn: "0111942622", name: "AULIA", jk: "P" },
+                { nis: "26.10056", nisn: "0105745238", name: "AYU LESTARI", jk: "P" },
+                { nis: "26.10066", nisn: "0115188240", name: "FADLI", jk: "L" },
+                { nis: "26.10071", nisn: "0109500553", name: "FATMAWATI", jk: "P" },
+                { nis: "26.10076", nisn: "0115888122", name: "FITRIANI", jk: "P" },
+                { nis: "26.10083", nisn: "0106024604", name: "HASNAWATI", jk: "P" },
+                { nis: "26.10090", nisn: "0109295463", name: "INTAN PERMATASARI", jk: "P" },
+                { nis: "26.10095", nisn: "0118987098", name: "KARMILA", jk: "P" },
+                { nis: "26.10105", nisn: "0109356108", name: "M. ARIF", jk: "L" },
+                { nis: "26.10114", nisn: "0115862629", name: "MIRNAWATI", jk: "P" },
+                { nis: "26.10120", nisn: "0108398212", name: "MUH. ALIF", jk: "L" },
+                { nis: "26.10128", nisn: "0116750298", name: "MUH. ILHAM", jk: "L" },
+                { nis: "26.10136", nisn: "0104028219", name: "MUH. SYAHRUL", jk: "L" },
+                { nis: "26.10146", nisn: "0119069648", name: "MUHAMMAD IKHSAN", jk: "L" },
+                { nis: "26.10152", nisn: "0111919822", name: "NADYA", jk: "P" },
+                { nis: "26.10159", nisn: "0102875948", name: "NAYLA PUTRI", jk: "P" },
+                { nis: "26.10164", nisn: "0117386996", name: "NOVITA SARI", jk: "P" },
+                { nis: "26.10171", nisn: "0117843699", name: "NUR AMALIA", jk: "P" },
+                { nis: "26.10179", nisn: "0106880814", name: "NUR HIKMAH", jk: "P" },
+                { nis: "26.10188", nisn: "0113429909", name: "NURFADILLAH", jk: "P" },
+                { nis: "26.10199", nisn: "0111386728", name: "NURUL AULIA", jk: "P" },
+                { nis: "26.10208", nisn: "0118987097", name: "RAHMADANI", jk: "P" },
+                { nis: "26.10218", nisn: "0112202637", name: "RESKI RAMADHANI", jk: "P" },
+                { nis: "26.10227", nisn: "0107168888", name: "RISMAWATI", jk: "P" },
+                { nis: "26.10239", nisn: "0113987825", name: "SELVI", jk: "P" },
+                { nis: "26.10250", nisn: "0111270866", name: "SUCI RAMADHANI", jk: "P" },
+                { nis: "26.10260", nisn: "0114021921", name: "ZASKIA", jk: "P" }
+            ],
+            "XC": [
+                { nis: "26.10005", nisn: "0113479164", name: "ADELIA SARI", jk: "P" },
+                { nis: "26.10011", nisn: "0107090036", name: "AHMAD YANI", jk: "L" },
+                { nis: "26.10017", nisn: "0113672384", name: "ALYA", jk: "P" },
+                { nis: "26.10022", nisn: "0101645512", name: "AMIRULLAH", jk: "L" },
+                { nis: "26.10027", nisn: "0113030847", name: "ANDI ASWAR", jk: "L" },
+                { nis: "26.10030", nisn: "0107168887", name: "ANDI FADLI", jk: "L" },
+                { nis: "26.10036", nisn: "0112202634", name: "ANISA", jk: "P" },
+                { nis: "26.10041", nisn: "0101786556", name: "ARIFUDDIN", jk: "L" },
+                { nis: "26.10047", nisn: "0119198228", name: "ASTUTI", jk: "P" },
+                { nis: "26.10053", nisn: "0117873439", name: "AULIA RAMADHANI", jk: "P" },
+                { nis: "26.10060", nisn: "0106072578", name: "CAHAYA", jk: "P" },
+                { nis: "26.10068", nisn: "0107428429", name: "FAISAL", jk: "L" },
+                { nis: "26.10074", nisn: "0103152397", name: "FIRMAN", jk: "L" },
+                { nis: "26.10078", nisn: "0112572939", name: "HARDIANTI", jk: "P" },
+                { nis: "26.10085", nisn: "0111910934", name: "HUSNUL KHATIMAH", jk: "P" },
+                { nis: "26.10092", nisn: "0109840939", name: "IRFAN", jk: "L" },
+                { nis: "26.10097", nisn: "0115165901", name: "KASMAWATI", jk: "P" },
+                { nis: "26.10106", nisn: "0112640152", name: "M. FAHRI", jk: "L" },
+                { nis: "26.10116", nisn: "0105390281", name: "MISBAHUDDIN", jk: "L" },
+                { nis: "26.10121", nisn: "0118802202", name: "MUH. ARIF", jk: "L" },
+                { nis: "26.10130", nisn: "0118345723", name: "MUH. IRFAN", jk: "L" },
+                { nis: "26.10138", nisn: "0107381813", name: "MUHAMMAD AKBAR", jk: "L" },
+                { nis: "26.10148", nisn: "0112465827", name: "MUHAMMAD RIZKY", jk: "L" },
+                { nis: "26.10153", nisn: "0113477040", name: "NAILA", jk: "P" },
+                { nis: "26.10161", nisn: "0118207135", name: "NIRMALA", jk: "P" },
+                { nis: "26.10165", nisn: "0115089261", name: "NUR AISYAH", jk: "P" },
+                { nis: "26.10174", nisn: "0112770071", name: "NUR AZIZAH", jk: "P" },
+                { nis: "26.10182", nisn: "0101465813", name: "NUR RAHMA", jk: "P" },
+                { nis: "26.10190", nisn: "0108313506", name: "NURHALIZA", jk: "P" },
+                { nis: "26.10201", nisn: "0113987824", name: "NURUL HIDAYAH", jk: "P" },
+                { nis: "26.10212", nisn: "0111270865", name: "RAHMATULLAH", jk: "L" },
+                { nis: "26.10220", nisn: "0114021920", name: "REZA", jk: "L" },
+                { nis: "26.10229", nisn: "0117739433", name: "ROSMAWATI", jk: "P" },
+                { nis: "26.10242", nisn: "0119065587", name: "SITI AISYAH", jk: "P" },
+                { nis: "26.10252", nisn: "0105302862", name: "SYAHRUL", jk: "L" },
+                { nis: "26.10261", nisn: "0119868912", name: "ZULFIKAR", jk: "L" }
+            ],
+            "XD": [
+                { nis: "26.10006", nisn: "0111837932", name: "ADELLIA", jk: "P" },
+                { nis: "26.10010", nisn: "0119321720", name: "AHMAD ZAKY ABBAS", jk: "L" },
+                { nis: "26.10032", nisn: "0129339367", name: "ANDI HENDRAWAN SAPUTRA", jk: "L" },
+                { nis: "26.10033", nisn: "0104660641", name: "ANDI IJLAL PATONANGI", jk: "L" },
+                { nis: "26.10037", nisn: "0116295500", name: "ANITA ASMITHA", jk: "P" },
+                { nis: "26.10042", nisn: "0102646424", name: "ARYA SURGA FITRA RAMADAN", jk: "L" },
+                { nis: "26.10051", nisn: "0116660773", name: "AULIA PRATIWI", jk: "P" },
+                { nis: "26.10058", nisn: "0111672291", name: "AZZALEA PUTRI QAIREEN", jk: "P" },
+                { nis: "26.10059", nisn: "0107142720", name: "BASRA RAHMADANI. HB", jk: "P" },
+                { nis: "26.10063", nisn: "0117231254", name: "DWI NOVIA ASHARI", jk: "P" },
+                { nis: "26.10082", nisn: "0115074919", name: "HASMIRA", jk: "P" },
+                { nis: "26.10098", nisn: "0103568341", name: "KESYA PEPRINA", jk: "P" },
+                { nis: "26.10099", nisn: "0119098034", name: "KHADIJAH", jk: "P" },
+                { nis: "26.10107", nisn: "0115437918", name: "M. REZKI ADITIA", jk: "L" },
+                { nis: "26.10109", nisn: "0107543998", name: "M. SYAHRIL PRATAMA", jk: "L" },
+                { nis: "26.10111", nisn: "3111927016", name: "MAUDI NAILAH BASHIRAH", jk: "P" },
+                { nis: "26.10122", nisn: "0106935723", name: "MUH. FAHRIL MUIS", jk: "L" },
+                { nis: "26.10137", nisn: "0105839649", name: "MUH. SULTAN MUDAFFA", jk: "L" },
+                { nis: "26.10139", nisn: "0116116738", name: "MUHAMMAD ALIF SAPUTRA", jk: "L" },
+                { nis: "26.10144", nisn: "0114836767", name: "MUHAMMAD FARHAM", jk: "L" },
+                { nis: "26.10158", nisn: "0118071327", name: "NATASYA KIRANA", jk: "P" },
+                { nis: "26.10166", nisn: "0112431525", name: "NUR AISYAH SAFITRI", jk: "P" },
+                { nis: "26.10173", nisn: "0115154277", name: "NUR AZHIMTA", jk: "P" },
+                { nis: "26.10184", nisn: "0111627820", name: "NUR'ASIZAH.J", jk: "P" },
+                { nis: "26.10191", nisn: "0119829273", name: "NURHIDAYAH", jk: "P" },
+                { nis: "26.10193", nisn: "0116243002", name: "NURKHALISHAH BASRAM", jk: "P" },
+                { nis: "26.10181", nisn: "0117164145", name: "NUR PADILLAH RAMADANI", jk: "P" },
+                { nis: "26.10205", nisn: "0112176905", name: "PUTRA", jk: "L" },
+                { nis: "26.10210", nisn: "0111234482", name: "RAHMAT APANDI", jk: "L" },
+                { nis: "26.10211", nisn: "0112805682", name: "RAHMAT HIDAYAT. A", jk: "L" },
+                { nis: "26.10232", nisn: "0107119965", name: "SABRINA AMELIA", jk: "P" },
+                { nis: "26.10247", nisn: "0125844202", name: "SRI WAHYUNINGSI", jk: "P" },
+                { nis: "26.10253", nisn: "0104759630", name: "SYAHIRA", jk: "P" },
+                { nis: "26.10255", nisn: "0118924653", name: "SYARIFA NUR HIKMAH", jk: "P" }
+            ],
+            "XE": [
+                { nis: "26.10007", nisn: "0114411357", name: "ADRIAN", jk: "L" },
+                { nis: "26.10012", nisn: "0107265863", name: "AINUN JARIAH", jk: "P" },
+                { nis: "26.10020", nisn: "0116419111", name: "AMANDA PUTRI", jk: "P" },
+                { nis: "26.10024", nisn: "0117914473", name: "ANDI AKBAR", jk: "L" },
+                { nis: "26.10029", nisn: "0112202633", name: "ANDI FAHRI", jk: "L" },
+                { nis: "26.10043", nisn: "0119248291", name: "ASDAR", jk: "L" },
+                { nis: "26.10048", nisn: "0111942621", name: "ATIKA", jk: "P" },
+                { nis: "26.10054", nisn: "0105745237", name: "AULIA SARI", jk: "P" },
+                { nis: "26.10061", nisn: "0115188239", name: "DEDI", jk: "L" },
+                { nis: "26.10069", nisn: "0109500552", name: "FAJAR", jk: "L" },
+                { nis: "26.10075", nisn: "0115888121", name: "FITRI", jk: "P" },
+                { nis: "26.10080", nisn: "0106024603", name: "HASANUDDIN", jk: "L" },
+                { nis: "26.10086", nisn: "0109295462", name: "IKHSAN", jk: "L" },
+                { nis: "26.10094", nisn: "0118987096", name: "JUMRIANI", jk: "P" },
+                { nis: "26.10101", nisn: "0109356107", name: "KURNIAWAN", jk: "L" },
+                { nis: "26.10108", nisn: "0115862628", name: "M. RIZKY", jk: "L" },
+                { nis: "26.10117", nisn: "0108398211", name: "MISNAWATI", jk: "P" },
+                { nis: "26.10125", nisn: "0116750297", name: "MUH. FIKRI", jk: "L" },
+                { nis: "26.10132", nisn: "0104028218", name: "MUH. RAFLI", jk: "L" },
+                { nis: "26.10140", nisn: "0119069647", name: "MUHAMMAD ARIF", jk: "L" },
+                { nis: "26.10149", nisn: "0111919821", name: "MUSLIMIN", jk: "L" },
+                { nis: "26.10156", nisn: "0102875947", name: "NASRULLAH", jk: "L" },
+                { nis: "26.10163", nisn: "0117386995", name: "NITA", jk: "P" },
+                { nis: "26.10168", nisn: "0117843698", name: "NUR ALAM", jk: "L" },
+                { nis: "26.10177", nisn: "0106880813", name: "NUR FITRIANI", jk: "P" },
+                { nis: "26.10185", nisn: "0113429908", name: "NURFADILA", jk: "P" },
+                { nis: "26.10195", nisn: "0111386727", name: "NURLAELA", jk: "P" },
+                { nis: "26.10203", nisn: "0118987095", name: "NURUL IZZA", jk: "P" },
+                { nis: "26.10214", nisn: "0112202632", name: "RAMADHANI", jk: "P" },
+                { nis: "26.10222", nisn: "0107168886", name: "RIDWAN", jk: "L" },
+                { nis: "26.10231", nisn: "0113987823", name: "RUSDI", jk: "L" },
+                { nis: "26.10244", nisn: "0111270864", name: "SITI HARDIANTI", jk: "P" },
+                { nis: "26.10254", nisn: "0114021919", name: "SYAMSUL", jk: "L" },
+                { nis: "26.10262", nisn: "0117739432", name: "ZULKIFLI", jk: "L" }
+            ],
+            "XF": [
+                { nis: "26.10008", nisn: "0119065586", name: "AGUNG", jk: "L" },
+                { nis: "26.10015", nisn: "0105302861", name: "ALFIAN", jk: "L" },
+                { nis: "26.10044", nisn: "0119868911", name: "ASMAWATI", jk: "P" },
+                { nis: "26.10046", nisn: "0114411356", name: "ASTRID", jk: "P" },
+                { nis: "26.10050", nisn: "0107265862", name: "AULIA FITRI", jk: "P" },
+                { nis: "26.10057", nisn: "0116419110", name: "AYU WANDIRA", jk: "P" },
+                { nis: "26.10062", nisn: "0117914472", name: "DEWI SARTIKA", jk: "P" },
+                { nis: "26.10065", nisn: "0112202631", name: "ERWIN", jk: "L" },
+                { nis: "26.10070", nisn: "0119248290", name: "FARHAN", jk: "L" },
+                { nis: "26.10072", nisn: "0111942620", name: "FEBRIANTI", jk: "P" },
+                { nis: "26.10077", nisn: "0105745236", name: "GITA", jk: "P" },
+                { nis: "26.10081", nisn: "0115188238", name: "HASLINDA", jk: "P" },
+                { nis: "26.10084", nisn: "0109500551", name: "HERMAN", jk: "L" },
+                { nis: "26.10088", nisn: "0115888120", name: "IMRAN", jk: "L" },
+                { nis: "26.10091", nisn: "0106024602", name: "IRAWATI", jk: "P" },
+                { nis: "26.10096", nisn: "0109295461", name: "KARTIKA", jk: "P" },
+                { nis: "26.10100", nisn: "0118987094", name: "KHUSNUL KHATIMAH", jk: "P" },
+                { nis: "26.10103", nisn: "0109356106", name: "LUKMAN", jk: "L" },
+                { nis: "26.10110", nisn: "0115862627", name: "MARWAH", jk: "P" },
+                { nis: "26.10115", nisn: "0108398210", name: "MIRA", jk: "P" },
+                { nis: "26.10126", nisn: "0116750296", name: "MUH. HIDAYAT", jk: "L" },
+                { nis: "26.10133", nisn: "0104028217", name: "MUH. REZA", jk: "L" },
+                { nis: "26.10143", nisn: "0119069646", name: "MUHAMMAD FAJAR", jk: "L" },
+                { nis: "26.10151", nisn: "0111919820", name: "NADIRA", jk: "P" },
+                { nis: "26.10157", nisn: "0102875946", name: "NATASYA", jk: "P" },
+                { nis: "26.10167", nisn: "0117386994", name: "NUR ALIFAH", jk: "P" },
+                { nis: "26.10178", nisn: "0117843697", name: "NUR HALIZA", jk: "P" },
+                { nis: "26.10187", nisn: "0106880812", name: "NURFADILAH", jk: "P" },
+                { nis: "26.10198", nisn: "0113429907", name: "NURLINA", jk: "P" },
+                { nis: "26.10204", nisn: "0111386726", name: "PUTRI AMALIA", jk: "P" },
+                { nis: "26.10215", nisn: "0118987093", name: "RANI", jk: "P" },
+                { nis: "26.10225", nisn: "0112202630", name: "RISKA AMALIA", jk: "P" },
+                { nis: "26.10234", nisn: "0107168885", name: "SAHRUL", jk: "L" },
+                { nis: "26.10246", nisn: "0113987822", name: "SRI WAHYUNI", jk: "P" },
+                { nis: "26.10256", nisn: "0111270863", name: "TASYA", jk: "P" }
+            ]
+        };
+
+        // =========================================================================
+        // 3. DATABASE MATERI MATEMATIKA BERBASIS INDEXEDDB (KAPASITAS BESAR)
+        // =========================================================================
+        const DB_NAME = "SMAN2Pangkep_MathDB";
+        const DB_VERSION = 1;
+        const STORE_MATERIALS = "materials";
+        let dbInstance = null;
+        let materialsList = [];
+        let currentMateriFilter = "ALL";
+
+        // Materi Bawaan Matematika Fase E (Kelas X) sebagai contoh siap pakai
+        const DEFAULT_MATERIALS = [
+            {
+                id: "default-1",
+                title: "Modul 1: Sifat-Sifat Bilangan Berpangkat (Eksponen) & Bentuk Akar",
+                topic: "Eksponen & Logaritma",
+                semester: "Gasal",
+                targetClass: "Semua Kelas X",
+                description: "Ringkasan aturan dasar eksponen: a^m × a^n = a^(m+n), (a^m)^n = a^(m×n), pangkat negatif, serta merasionalkan penyebut bentuk akar.",
+                fileName: "",
+                fileType: "",
+                fileSize: 0,
+                fileData: null,
+                link: "https://www.youtube.com/results?search_query=eksponen+dan+logaritma+kelas+10+kurikulum+merdeka",
+                createdAt: "2026-07-20T08:00:00.000Z"
+            },
+            {
+                id: "default-2",
+                title: "Modul 2: Barisan & Deret Aritmetika serta Geometri",
+                topic: "Barisan & Deret",
+                semester: "Gasal",
+                targetClass: "Semua Kelas X",
+                description: "Rumus suku ke-n barisan aritmetika Un = a + (n-1)b, jumlah n suku pertama Sn = n/2 (2a + (n-1)b), serta deret geometri tak hingga S∞ = a / (1 - r).",
+                fileName: "",
+                fileType: "",
+                fileSize: 0,
+                fileData: null,
+                link: "https://www.youtube.com/results?search_query=barisan+dan+deret+aritmetika+geometri+kelas+10",
+                createdAt: "2026-09-07T08:00:00.000Z"
+            },
+            {
+                id: "default-3",
+                title: "Modul 3: Perbandingan Trigonometri pada Segitiga Siku-Siku",
+                topic: "Trigonometri",
+                semester: "Genap",
+                targetClass: "Semua Kelas X",
+                description: "Konsep dasar Sin (Demi), Cos (Sami), Tan (Desa), tabel sudut istimewa (0°, 30°, 45°, 60°, 90°), dan penerapannya dalam mengukur tinggi objek.",
+                fileName: "",
+                fileType: "",
+                fileSize: 0,
+                fileData: null,
+                link: "https://www.youtube.com/results?search_query=perbandingan+trigonometri+segitiga+siku+siku+kelas+10",
+                createdAt: "2027-01-11T08:00:00.000Z"
+            }
+        ];
+
+        function initMaterialsDB() {
+            return new Promise((resolve) => {
+                if (!window.indexedDB) {
+                    materialsList = [...DEFAULT_MATERIALS];
+                    resolve();
+                    return;
+                }
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_MATERIALS)) {
+                        db.createObjectStore(STORE_MATERIALS, { keyPath: "id" });
+                    }
+                };
+                request.onsuccess = (e) => {
+                    dbInstance = e.target.result;
+                    loadAllMaterials().then(resolve);
+                };
+                request.onerror = () => {
+                    materialsList = [...DEFAULT_MATERIALS];
+                    resolve();
+                };
+            });
+        }
+
+        function loadAllMaterials() {
+            return new Promise((resolve) => {
+                if (!dbInstance) {
+                    resolve();
+                    return;
+                }
+                const tx = dbInstance.transaction(STORE_MATERIALS, "readonly");
+                const store = tx.objectStore(STORE_MATERIALS);
+                const req = store.getAll();
+                req.onsuccess = () => {
+                    const saved = req.result || [];
+                    if (saved.length === 0 && !localStorage.getItem("sman2_math_seeded")) {
+                        // Seed materi contoh pertama kali
+                        localStorage.setItem("sman2_math_seeded", "1");
+                        const writeTx = dbInstance.transaction(STORE_MATERIALS, "readwrite");
+                        const writeStore = writeTx.objectStore(STORE_MATERIALS);
+                        DEFAULT_MATERIALS.forEach(item => writeStore.put(item));
+                        writeTx.oncomplete = () => {
+                            materialsList = [...DEFAULT_MATERIALS];
+                            resolve();
+                        };
+                    } else {
+                        materialsList = saved.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                        resolve();
+                    }
+                };
+                req.onerror = () => resolve();
+            });
+        }
+
+        function saveMaterialToDB(item) {
+            return new Promise((resolve, reject) => {
+                if (!dbInstance) {
+                    materialsList.unshift(item);
+                    resolve();
+                    return;
+                }
+                const tx = dbInstance.transaction(STORE_MATERIALS, "readwrite");
+                const store = tx.objectStore(STORE_MATERIALS);
+                const req = store.put(item);
+                req.onsuccess = () => {
+                    loadAllMaterials().then(resolve);
+                };
+                req.onerror = (err) => reject(err);
+            });
+        }
+
+        function deleteMaterialFromDB(id) {
+            return new Promise((resolve) => {
+                if (!dbInstance) {
+                    materialsList = materialsList.filter(m => m.id !== id);
+                    resolve();
+                    return;
+                }
+                const tx = dbInstance.transaction(STORE_MATERIALS, "readwrite");
+                const store = tx.objectStore(STORE_MATERIALS);
+                store.delete(id);
+                tx.oncomplete = () => {
+                    loadAllMaterials().then(resolve);
+                };
+            });
+        }
+
+        // =========================================================================
+        // 4. STATE APLIKASI ABSENSI & PENYIMPANAN OTOMATIS
+        // =========================================================================
+        const STORAGE_KEY = "absensi_sman2_pangkep_2026_2027_v3";
+        const CLASSES = ["XA", "XB", "XC", "XD", "XE", "XF"];
+        let state = {
+            currentClass: "XA",
+            currentDate: "2026-11-27",
+            activeTab: "harian",
+            students: JSON.parse(JSON.stringify(INITIAL_STUDENTS)),
+            attendance: {
+                XA: {}, XB: {}, XC: {}, XD: {}, XE: {}, XF: {}
+            }
+        };
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    students: state.students,
+                    attendance: state.attendance
+                }));
+            } catch (e) {
+                console.warn("Gagal menyimpan ke penyimpanan lokal:", e);
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.students) state.students = parsed.students;
+                    if (parsed.attendance) state.attendance = parsed.attendance;
+                }
+            } catch (e) {
+                console.warn("Gagal memuat penyimpanan lokal:", e);
+            }
+        }
+
+        function resetToDefaultData() {
+            state.students = JSON.parse(JSON.stringify(INITIAL_STUDENTS));
+            saveState();
+            renderClassButtons();
+            renderManageStudents();
+            showToast("Data murid kelas X.A - X.F berhasil dipulihkan.");
+        }
+
+        // =========================================================================
+        // 5. HELPER TANGGAL, KALDIK & UI
+        // =========================================================================
+        const HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const BULAN_ID = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+
+        function parseLocalDate(dateStr) {
+            const [y, m, d] = dateStr.split("-").map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function formatDateStr(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+            const d = String(dateObj.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatIndoDate(dateStr) {
+            const d = parseLocalDate(dateStr);
+            return `${HARI_ID[d.getDay()]}, ${d.getDate()} ${BULAN_ID[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function checkDayStatus(dateStr) {
+            const d = parseLocalDate(dateStr);
+            const dayOfWeek = d.getDay();
+            if (dayOfWeek === 0 || dayOfWeek === 6) {
+                return {
+                    isEffective: false,
+                    type: "weekend",
+                    message: `Akhir Pekan (${HARI_ID[dayOfWeek]}) — SMAN 2 Pangkep menerapkan 5 Hari Sekolah (Senin–Jumat).`
+                };
+            }
+            if (KALDIK_HOLIDAYS[dateStr]) {
+                return {
+                    isEffective: false,
+                    type: "holiday",
+                    message: `HARI LIBUR KALDIK: ${KALDIK_HOLIDAYS[dateStr].label}`
+                };
+            }
+            if (KALDIK_ACTIVITIES[dateStr]) {
+                return {
+                    isEffective: true,
+                    type: "activity",
+                    message: `Hari Efektif / Agenda Kaldik: ${KALDIK_ACTIVITIES[dateStr]}`
+                };
+            }
+            return {
+                isEffective: true,
+                type: "effective",
+                message: "Hari Belajar Efektif (Sesuai Kalender Pendidikan Disdik Prov. SulSel TA 2026/2027)."
+            };
+        }
+
+        function toggleTeacherInfo() {
+            const card = document.getElementById("teacher-info-card");
+            card.classList.toggle("hidden");
+        }
+
+        function showToast(msg, type = "success") {
+            const container = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            const bgClass = type === "success" ? "bg-emerald-800 border-emerald-600" : type === "error" ? "bg-rose-800 border-rose-600" : "bg-slate-800 border-slate-600";
+            const iconClass = type === "error" ? "fa-circle-exclamation text-rose-300" : "fa-circle-check text-emerald-300";
+            el.className = `${bgClass} text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-xl border flex items-center gap-2.5 transition-all duration-300`;
+            el.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${msg}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = "0";
+                setTimeout(() => el.remove(), 300);
+            }, 2800);
+        }
+
+        // =========================================================================
+        // 6. RENDER NAVIGASI KELAS & TAB (DESKTOP + ANDROID BOTTOM NAV)
+        // =========================================================================
+        function renderClassButtons() {
+            const container = document.getElementById("class-selector");
+            container.innerHTML = CLASSES.map(cls => {
+                const isActive = state.currentClass === cls;
+                const count = state.students[cls].length;
+                const displayCls = "X." + cls.replace("X", "");
+                return `
+                    <button onclick="selectClass('${cls}')"
+                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border shrink-0 flex items-center gap-2 active:scale-95 ${
+                            isActive
+                                ? "bg-emerald-700 text-white border-emerald-700 shadow-sm"
+                                : "bg-white text-slate-700 border-slate-300 hover:bg-emerald-50 hover:border-emerald-300"
+                        }">
+                        <span>Kelas ${displayCls}</span>
+                        <span class="text-[11px] px-1.5 py-0.5 rounded-md ${isActive ? "bg-emerald-600 text-emerald-100" : "bg-slate-100 text-slate-500"}">${count}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectClass(cls) {
+            state.currentClass = cls;
+            renderClassButtons();
+            refreshCurrentView();
+        }
+
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            ["harian", "materi", "bulanan", "kaldik", "murid"].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const mobBtn = document.getElementById(`mob-tab-${t}`);
+                const view = document.getElementById(`view-${t}`);
+
+                if (t === tabName) {
+                    if (btn) btn.className = "tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-emerald-700 text-white shadow-sm";
+                    if (mobBtn) mobBtn.className = "mob-tab-btn flex flex-col items-center justify-center gap-1 text-emerald-700 font-bold bg-emerald-50/70";
+                    view.classList.remove("hidden");
+                } else {
+                    if (btn) btn.className = "tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900";
+                    if (mobBtn) mobBtn.className = "mob-tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium";
+                    view.classList.add("hidden");
+                }
+            });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            refreshCurrentView();
+        }
+
+        function refreshCurrentView() {
+            const displayCls = "X." + state.currentClass.replace("X", "");
+            document.getElementById("daily-class-label").textContent = displayCls;
+            document.getElementById("monthly-class-label").textContent = displayCls;
+            document.getElementById("manage-class-label").textContent = displayCls;
+
+            if (state.activeTab === "harian") renderDailyView();
+            if (state.activeTab === "materi") renderMateriList();
+            if (state.activeTab === "bulanan") renderMonthlyRecap();
+            if (state.activeTab === "kaldik") renderKaldikTab();
+            if (state.activeTab === "murid") renderManageStudents();
+        }
+
+        // =========================================================================
+        // 7. FITUR UPLOAD, PREVIEW & KELOLA MATERI MATEMATIKA
+        // =========================================================================
+        function openUploadMateriModal() {
+            document.getElementById("mat-title").value = "";
+            document.getElementById("mat-desc").value = "";
+            document.getElementById("mat-link").value = "";
+            document.getElementById("mat-file").value = "";
+            document.getElementById("mat-file-label").textContent = "Ketuk untuk memilih file dari memori HP / Laptop";
+            document.getElementById("upload-materi-modal").classList.remove("hidden");
+        }
+
+        function closeUploadMateriModal() {
+            document.getElementById("upload-materi-modal").classList.add("hidden");
+        }
+
+        function onFileSelected(input) {
+            const label = document.getElementById("mat-file-label");
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+                label.innerHTML = `<span class="text-emerald-900 font-bold">${file.name}</span> <span class="text-slate-500">(${sizeMB} MB)</span>`;
+            } else {
+                label.textContent = "Ketuk untuk memilih file dari memori HP / Laptop";
+            }
+        }
+
+        function readFileAsArrayBuffer(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(reader.error);
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        async function handleUploadMateri(e) {
+            e.preventDefault();
+            const title = document.getElementById("mat-title").value.trim();
+            const topic = document.getElementById("mat-topic").value;
+            const semester = document.getElementById("mat-semester").value;
+            const targetClass = document.getElementById("mat-target-class").value;
+            const description = document.getElementById("mat-desc").value.trim();
+            const link = document.getElementById("mat-link").value.trim();
+            const fileInput = document.getElementById("mat-file");
+            const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+
+            if (!title) return;
+
+            const btn = document.getElementById("btn-submit-materi");
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>`;
+
+            try {
+                let fileData = null;
+                if (file) {
+                    fileData = await readFileAsArrayBuffer(file);
+                }
+
+                const newItem = {
+                    id: "mat-" + Date.now(),
+                    title,
+                    topic,
+                    semester,
+                    targetClass,
+                    description,
+                    fileName: file ? file.name : "",
+                    fileType: file ? file.type : "",
+                    fileSize: file ? file.size : 0,
+                    fileData,
+                    link,
+                    createdAt: new Date().toISOString()
+                };
+
+                await saveMaterialToDB(newItem);
+                closeUploadMateriModal();
+                renderMateriList();
+                showToast(`Materi "${title}" berhasil diunggah & disimpan!`);
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal mengunggah file. Ukuran file mungkin terlalu besar.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-check"></i><span>Simpan Materi</span>`;
+            }
+        }
+
+        function setMateriFilter(topic) {
+            currentMateriFilter = topic;
+            document.querySelectorAll(".materi-filter-btn").forEach(btn => {
+                if (btn.dataset.filter === topic) {
+                    btn.className = "materi-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white whitespace-nowrap shadow-xs";
+                } else {
+                    btn.className = "materi-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap";
+                }
+            });
+            renderMateriList();
+        }
+
+        function getFileIconBadge(fileName, fileType) {
+            if (!fileName) return { icon: "fa-file-lines", color: "bg-slate-100 text-slate-600", label: "Catatan" };
+            const lower = fileName.toLowerCase();
+            if (lower.endsWith(".pdf") || fileType === "application/pdf") {
+                return { icon: "fa-file-pdf", color: "bg-rose-100 text-rose-700", label: "PDF" };
+            }
+            if (lower.endsWith(".doc") || lower.endsWith(".docx")) {
+                return { icon: "fa-file-word", color: "bg-blue-100 text-blue-700", label: "WORD" };
+            }
+            if (lower.endsWith(".ppt") || lower.endsWith(".pptx")) {
+                return { icon: "fa-file-powerpoint", color: "bg-amber-100 text-amber-700", label: "PPT" };
+            }
+            if (fileType && fileType.startsWith("image/")) {
+                return { icon: "fa-file-image", color: "bg-purple-100 text-purple-700", label: "GAMBAR" };
+            }
+            return { icon: "fa-file-zipper", color: "bg-teal-100 text-teal-700", label: "DOKUMEN" };
+        }
+
+        function renderMateriList() {
+            const query = (document.getElementById("search-materi").value || "").toLowerCase();
+            const totalCount = materialsList.length;
+            const gasalCount = materialsList.filter(m => m.semester === "Gasal").length;
+            const genapCount = materialsList.filter(m => m.semester === "Genap").length;
+
+            document.getElementById("stat-materi-total").textContent = `${totalCount} Modul`;
+            document.getElementById("stat-materi-gasal").textContent = `${gasalCount} Modul`;
+            document.getElementById("stat-materi-genap").textContent = `${genapCount} Modul`;
+
+            const filtered = materialsList.filter(m => {
+                const matchTopic = currentMateriFilter === "ALL" || m.topic === currentMateriFilter;
+                const matchQuery = !query ||
+                    m.title.toLowerCase().includes(query) ||
+                    (m.description && m.description.toLowerCase().includes(query)) ||
+                    m.topic.toLowerCase().includes(query);
+                return matchTopic && matchQuery;
+            });
+
+            const grid = document.getElementById("materi-grid");
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <h4 class="text-base font-bold text-slate-800">Belum Ada Materi Ditemukan</h4>
+                        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Klik tombol <strong>"Upload Materi Baru"</strong> di atas untuk menambahkan file PDF, gambar soal, atau ringkasan Matematika.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const badge = getFileIconBadge(item.fileName, item.fileType);
+                const sizeText = item.fileSize ? `${(item.fileSize / (1024 * 1024)).toFixed(2)} MB` : "";
+                const dateAdded = new Date(item.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between p-4 sm:p-5">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                    ${item.topic}
+                                </span>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                                    ${item.semester} • ${item.targetClass}
+                                </span>
+                            </div>
+
+                            <h3 class="text-base font-bold text-slate-800 mt-3 leading-snug">${item.title}</h3>
+                            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed line-clamp-3">
+                                ${item.description || "Tidak ada catatan tambahan."}
+                            </p>
+
+                            ${item.fileName ? `
+                                <div class="mt-3.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-lg ${badge.color} flex items-center justify-center shrink-0 text-base">
+                                        <i class="fa-solid ${badge.icon}"></i>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs font-bold text-slate-800 truncate">${item.fileName}</div>
+                                        <div class="text-[10px] text-slate-500">${badge.label} • ${sizeText}</div>
+                                    </div>
+                                </div>
+                            ` : ""}
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${dateAdded}</span>
+                            <div class="flex items-center gap-1.5">
+                                ${item.link ? `
+                                    <a href="${item.link}" target="_blank" rel="noopener noreferrer"
+                                        class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition flex items-center gap-1" title="Buka Tautan Video">
+                                        <i class="fa-brands fa-youtube"></i>
+                                        <span>Video</span>
+                                    </a>
+                                ` : ""}
+                                <button onclick="previewMateri('${item.id}')"
+                                    class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>Buka</span>
+                                </button>
+                                <button onclick="deleteMateri('${item.id}')"
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus Materi">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function previewMateri(id) {
+            const item = materialsList.find(m => m.id === id);
+            if (!item) return;
+
+            document.getElementById("prev-topic").textContent = `${item.topic} • ${item.semester}`;
+            document.getElementById("prev-title").textContent = item.title;
+
+            const downloadBtn = document.getElementById("prev-download-btn");
+            if (item.fileData && item.fileName) {
+                downloadBtn.classList.remove("hidden");
+                downloadBtn.onclick = () => downloadMateriFile(item);
+            } else {
+                downloadBtn.classList.add("hidden");
+            }
+
+            const body = document.getElementById("prev-body");
+            body.innerHTML = "";
+
+            if (item.fileData) {
+                const blob = new Blob([item.fileData], { type: item.fileType || "application/octet-stream" });
+                const url = URL.createObjectURL(blob);
+
+                if (item.fileType === "application/pdf" || item.fileName.toLowerCase().endsWith(".pdf")) {
+                    body.innerHTML = `<iframe src="${url}" class="w-full h-full rounded-xl border border-slate-300 bg-white"></iframe>`;
+                } else if (item.fileType && item.fileType.startsWith("image/")) {
+                    body.innerHTML = `<img src="${url}" alt="${item.title}" class="max-h-full max-w-full rounded-xl shadow-md object-contain">`;
+                } else {
+                    body.innerHTML = `
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 max-w-md text-center shadow-sm">
+                            <i class="fa-solid fa-file-circle-check text-4xl text-emerald-600 mb-3"></i>
+                            <h4 class="font-bold text-slate-800">${item.fileName}</h4>
+                            <p class="text-xs text-slate-500 mt-1">Format file ini siap diunduh dan dibuka menggunakan aplikasi dokumen di HP Android Anda.</p>
+                            <button onclick="downloadMateriFileById('${item.id}')" class="mt-4 px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">
+                                <i class="fa-solid fa-download mr-1.5"></i> Unduh Sekarang
+                            </button>
+                        </div>
+                    `;
+                }
+            } else {
+                body.innerHTML = `
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 max-w-2xl w-full shadow-sm">
+                        <h4 class="text-sm font-bold text-emerald-800 uppercase tracking-wider mb-2">Ringkasan Materi & Catatan Guru</h4>
+                        <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${item.description || "Tidak ada catatan tertulis."}</p>
+                        ${item.link ? `
+                            <div class="mt-5 pt-4 border-t border-slate-100">
+                                <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                                    <i class="fa-brands fa-youtube text-base"></i>
+                                    <span>Tonton Video Pembelajaran</span>
+                                </a>
+                            </div>
+                        ` : ""}
+                    </div>
+                `;
+            }
+
+            document.getElementById("preview-materi-modal").classList.remove("hidden");
+        }
+
+        function downloadMateriFileById(id) {
+            const item = materialsList.find(m => m.id === id);
+            if (item) downloadMateriFile(item);
+        }
+
+        function downloadMateriFile(item) {
+            if (!item || !item.fileData) return;
+            const blob = new Blob([item.fileData], { type: item.fileType || "application/octet-stream" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = item.fileName || "Materi_Matematika_SMAN2Pangkep";
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(`Mengunduh "${item.fileName}"...`);
+        }
+
+        function closePreviewModal() {
+            document.getElementById("preview-materi-modal").classList.add("hidden");
+            document.getElementById("prev-body").innerHTML = "";
+        }
+
+        async function deleteMateri(id) {
+            await deleteMaterialFromDB(id);
+            renderMateriList();
+            showToast("Materi berhasil dihapus.", "info");
+        }
+
+        // =========================================================================
+        // 8. LOGIKA INPUT & REKAP HARIAN
+        // =========================================================================
+        function changeDate(delta) {
+            const d = parseLocalDate(state.currentDate);
+            d.setDate(d.getDate() + delta);
+            const newStr = formatDateStr(d);
+            if (newStr >= "2026-07-01" && newStr <= "2027-07-31") {
+                state.currentDate = newStr;
+                document.getElementById("attendance-date").value = newStr;
+                renderDailyView();
+            }
+        }
+
+        function renderDailyView() {
+            const dateStr = state.currentDate;
+            document.getElementById("daily-date-formatted").textContent = formatIndoDate(dateStr);
+            document.querySelectorAll(".print-date-now").forEach(el => el.textContent = formatIndoDate(dateStr));
+
+            const statusInfo = checkDayStatus(dateStr);
+            const banner = document.getElementById("kaldik-status-banner");
+            if (!statusInfo.isEffective) {
+                banner.className = "mt-4 p-3.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 flex items-start gap-3";
+                banner.innerHTML = `<i class="fa-solid fa-calendar-xmark text-rose-600 mt-0.5 text-base"></i>
+                    <div class="text-xs sm:text-sm"><strong>Perhatian Kalender Pendidikan:</strong> ${statusInfo.message}</div>`;
+            } else if (statusInfo.type === "activity") {
+                banner.className = "mt-4 p-3.5 rounded-xl border border-blue-200 bg-blue-50 text-blue-800 flex items-start gap-3";
+                banner.innerHTML = `<i class="fa-solid fa-flag text-blue-600 mt-0.5 text-base"></i>
+                    <div class="text-xs sm:text-sm"><strong>Agenda Sekolah:</strong> ${statusInfo.message}</div>`;
+            } else {
+                banner.className = "mt-4 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 flex items-start gap-3";
+                banner.innerHTML = `<i class="fa-solid fa-calendar-check text-emerald-600 mt-0.5 text-base"></i>
+                    <div class="text-xs sm:text-sm"><strong>Hari Efektif:</strong> ${statusInfo.message}</div>`;
+            }
+
+            renderDailyTable();
+            updateDailyStats();
+        }
+
+        function renderDailyTable() {
+            const cls = state.currentClass;
+            const dateStr = state.currentDate;
+            const students = state.students[cls];
+            const dayRecords = state.attendance[cls][dateStr] || {};
+            const query = (document.getElementById("search-student").value || "").toLowerCase();
+
+            const tbody = document.getElementById("daily-table-body");
+            if (students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada data murid di kelas ini.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = students.map((st, idx) => {
+                if (query && !st.name.toLowerCase().includes(query) && !st.nisn.includes(query) && !st.nis.includes(query)) {
+                    return "";
+                }
+                const rec = dayRecords[idx] || { status: "", note: "" };
+                const statusBadge = getStatusBadge(rec.status);
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-2.5 px-3 text-center font-medium text-slate-500">${idx + 1}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs text-slate-600 hidden sm:table-cell">${st.nis || "-"}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs text-slate-600 hidden md:table-cell">${st.nisn || "-"}</td>
+                        <td class="py-2.5 px-3 font-semibold text-slate-800">${st.name}</td>
+                        <td class="py-2.5 px-3 text-center">
+                            <span class="px-2 py-0.5 rounded text-xs font-bold ${st.jk === 'L' ? 'bg-sky-100 text-sky-700' : 'bg-pink-100 text-pink-700'}">${st.jk}</span>
+                        </td>
+                        <td class="py-2.5 px-3 no-print">
+                            <div class="flex items-center justify-center gap-1.5">
+                                ${renderStatusButton(idx, "H", "Hadir", rec.status, "emerald")}
+                                ${renderStatusButton(idx, "S", "Sakit", rec.status, "amber")}
+                                ${renderStatusButton(idx, "I", "Izin", rec.status, "blue")}
+                                ${renderStatusButton(idx, "A", "Alpa", rec.status, "rose")}
+                            </div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">${statusBadge}</td>
+                        <td class="py-2.5 px-3">
+                            <input type="text" value="${rec.note || ""}" onchange="updateStudentNote(${idx}, this.value)"
+                                placeholder="Catatan..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:border-emerald-500 outline-none bg-transparent">
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function renderStatusButton(studentIdx, code, label, currentStatus, color) {
+            const isSelected = currentStatus === code;
+            const colorMap = {
+                emerald: isSelected ? "bg-emerald-600 text-white border-emerald-600 shadow-xs" : "bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50",
+                amber: isSelected ? "bg-amber-500 text-white border-amber-500 shadow-xs" : "bg-white text-amber-700 border-amber-200 hover:bg-amber-50",
+                blue: isSelected ? "bg-blue-600 text-white border-blue-600 shadow-xs" : "bg-white text-blue-700 border-blue-200 hover:bg-blue-50",
+                rose: isSelected ? "bg-rose-600 text-white border-rose-600 shadow-xs" : "bg-white text-rose-700 border-rose-200 hover:bg-rose-50"
+            };
+            return `
+                <button type="button" onclick="setAttendance(${studentIdx}, '${code}')"
+                    class="px-2.5 py-1.5 rounded-lg border text-xs font-bold transition-all active:scale-95 ${colorMap[color]}" title="${label}">
+                    ${label}
+                </button>
+            `;
+        }
+
+        function getStatusBadge(status) {
+            if (status === "H") return `<span class="status-pill inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Hadir</span>`;
+            if (status === "S") return `<span class="status-pill inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Sakit</span>`;
+            if (status === "I") return `<span class="status-pill inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">Izin</span>`;
+            if (status === "A") return `<span class="status-pill inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">Alpa</span>`;
+            return `<span class="text-xs text-slate-400 italic">-</span>`;
+        }
+
+        function setAttendance(studentIdx, status) {
+            const cls = state.currentClass;
+            const dateStr = state.currentDate;
+            if (!state.attendance[cls][dateStr]) state.attendance[cls][dateStr] = {};
+            const existing = state.attendance[cls][dateStr][studentIdx] || { note: "" };
+            const nextStatus = existing.status === status ? "" : status;
+            state.attendance[cls][dateStr][studentIdx] = { ...existing, status: nextStatus };
+            saveState();
+            renderDailyTable();
+            updateDailyStats();
+        }
+
+        function updateStudentNote(studentIdx, note) {
+            const cls = state.currentClass;
+            const dateStr = state.currentDate;
+            if (!state.attendance[cls][dateStr]) state.attendance[cls][dateStr] = {};
+            const existing = state.attendance[cls][dateStr][studentIdx] || { status: "" };
+            state.attendance[cls][dateStr][studentIdx] = { ...existing, note };
+            saveState();
+        }
+
+        function markAllPresent() {
+            const cls = state.currentClass;
+            const dateStr = state.currentDate;
+            const students = state.students[cls];
+            if (!state.attendance[cls][dateStr]) state.attendance[cls][dateStr] = {};
+            students.forEach((_, idx) => {
+                const existing = state.attendance[cls][dateStr][idx] || { note: "" };
+                state.attendance[cls][dateStr][idx] = { ...existing, status: "H" };
+            });
+            saveState();
+            renderDailyTable();
+            updateDailyStats();
+            showToast(`Seluruh murid kelas X.${cls.replace("X", "")} ditandai Hadir.`);
+        }
+
+        function clearDailyAttendance() {
+            const cls = state.currentClass;
+            const dateStr = state.currentDate;
+            delete state.attendance[cls][dateStr];
+            saveState();
+            renderDailyTable();
+            updateDailyStats();
+            showToast("Data kehadiran tanggal ini telah direset.", "info");
+        }
+
+        function updateDailyStats() {
+            const cls = state.currentClass;
+            const dateStr = state.currentDate;
+            const students = state.students[cls];
+            const dayRecords = state.attendance[cls][dateStr] || {};
+
+            let countL = 0, countP = 0, h = 0, s = 0, i = 0, a = 0;
+            students.forEach((st, idx) => {
+                if (st.jk === "L") countL++; else countP++;
+                const status = dayRecords[idx]?.status;
+                if (status === "H") h++;
+                else if (status === "S") s++;
+                else if (status === "I") i++;
+                else if (status === "A") a++;
+            });
+
+            const total = students.length;
+            const pct = total > 0 ? Math.round((h / total) * 100) : 0;
+
+            document.getElementById("stat-daily-total").textContent = total;
+            document.getElementById("stat-daily-gender").textContent = `L: ${countL} | P: ${countP}`;
+            document.getElementById("stat-daily-h").textContent = h;
+            document.getElementById("stat-daily-hpct").textContent = `${pct}%`;
+            document.getElementById("stat-daily-s").textContent = s;
+            document.getElementById("stat-daily-i").textContent = i;
+            document.getElementById("stat-daily-a").textContent = a;
+        }
+
+        // =========================================================================
+        // 9. LOGIKA REKAP KEHADIRAN BULANAN
+        // =========================================================================
+        function getDaysInMonth(yearMonth) {
+            const [year, month] = yearMonth.split("-").map(Number);
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const days = [];
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateObj = new Date(year, month - 1, d);
+                const dayOfWeek = dateObj.getDay();
+                if (dayOfWeek >= 1 && dayOfWeek <= 5) {
+                    const dateStr = formatDateStr(dateObj);
+                    const statusInfo = checkDayStatus(dateStr);
+                    days.push({
+                        dayNum: d,
+                        dayShort: HARI_ID[dayOfWeek].slice(0, 3),
+                        dateStr,
+                        isEffective: statusInfo.isEffective,
+                        label: statusInfo.message
+                    });
+                }
+            }
+            return days;
+        }
+
+        function renderMonthlyRecap() {
+            const yearMonth = document.getElementById("monthly-select").value;
+            const [year, month] = yearMonth.split("-").map(Number);
+            const monthName = `${BULAN_ID[month - 1]} ${year}`;
+            const cls = state.currentClass;
+            const students = state.students[cls];
+            const weekdays = getDaysInMonth(yearMonth);
+            const effectiveDaysCount = weekdays.filter(d => d.isEffective).length;
+
+            document.getElementById("monthly-subtitle").textContent = `Bulan: ${monthName} • Tahun Pelajaran 2026/2027 • Guru: Nurhaeda, S.Si., M.Si.`;
+            document.getElementById("monthly-effective-info").textContent = `${effectiveDaysCount} Hari Efektif`;
+            document.getElementById("monthly-sign-date").textContent = `${new Date(year, month, 0).getDate()} ${monthName}`;
+
+            const thead = document.getElementById("monthly-table-head");
+            thead.innerHTML = `
+                <tr class="bg-slate-100 border-b border-slate-300 text-slate-700 font-bold">
+                    <th rowspan="2" class="py-2 px-2 border border-slate-300 text-center w-8">No</th>
+                    <th rowspan="2" class="py-2 px-2 border border-slate-300 min-w-[170px]">Nama Peserta Didik</th>
+                    <th rowspan="2" class="py-2 px-1 border border-slate-300 text-center w-8">JK</th>
+                    <th colspan="${weekdays.length}" class="py-1.5 px-2 border border-slate-300 text-center bg-emerald-50 text-emerald-900">
+                        Tanggal Hari Sekolah (Senin - Jumat) — ${monthName}
+                    </th>
+                    <th colspan="4" class="py-1.5 px-2 border border-slate-300 text-center bg-slate-200">Jumlah</th>
+                    <th rowspan="2" class="py-2 px-1.5 border border-slate-300 text-center w-12 bg-emerald-100 text-emerald-900">% Hadir</th>
+                </tr>
+                <tr class="bg-slate-50 border-b border-slate-300 text-[10px]">
+                    ${weekdays.map(d => `
+                        <th class="py-1 px-1 border border-slate-300 text-center w-7 ${!d.isEffective ? 'bg-rose-100 text-rose-700' : ''}" title="${d.label}">
+                            <div>${d.dayNum}</div>
+                            <div class="font-normal text-[9px]">${d.dayShort}</div>
+                        </th>
+                    `).join("")}
+                    <th class="py-1 px-1.5 border border-slate-300 text-center bg-emerald-100 text-emerald-800 w-8">H</th>
+                    <th class="py-1 px-1.5 border border-slate-300 text-center bg-amber-100 text-amber-800 w-8">S</th>
+                    <th class="py-1 px-1.5 border border-slate-300 text-center bg-blue-100 text-blue-800 w-8">I</th>
+                    <th class="py-1 px-1.5 border border-slate-300 text-center bg-rose-100 text-rose-800 w-8">A</th>
+                </tr>
+            `;
+
+            const tbody = document.getElementById("monthly-table-body");
+            tbody.innerHTML = students.map((st, idx) => {
+                let sumH = 0, sumS = 0, sumI = 0, sumA = 0;
+
+                const dayCells = weekdays.map(d => {
+                    if (!d.isEffective) {
+                        return `<td class="py-1.5 px-1 border border-slate-200 text-center bg-rose-50/90 text-rose-400 font-bold" title="${d.label}">×</td>`;
+                    }
+                    const status = state.attendance[cls][d.dateStr]?.[idx]?.status || "";
+                    if (status === "H") sumH++;
+                    else if (status === "S") sumS++;
+                    else if (status === "I") sumI++;
+                    else if (status === "A") sumA++;
+
+                    let cellStyle = "text-slate-300";
+                    if (status === "H") cellStyle = "bg-emerald-50 text-emerald-700 font-bold";
+                    if (status === "S") cellStyle = "bg-amber-50 text-amber-700 font-bold";
+                    if (status === "I") cellStyle = "bg-blue-50 text-blue-700 font-bold";
+                    if (status === "A") cellStyle = "bg-rose-100 text-rose-700 font-bold";
+
+                    return `<td class="py-1.5 px-1 border border-slate-200 text-center ${cellStyle}">${status || "·"}</td>`;
+                }).join("");
+
+                const totalRecorded = sumH + sumS + sumI + sumA;
+                const denominator = totalRecorded > 0 ? totalRecorded : effectiveDaysCount;
+                const pctHadir = denominator > 0 ? Math.round((sumH / denominator) * 100) : 0;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-1.5 px-2 border border-slate-200 text-center text-slate-500">${idx + 1}</td>
+                        <td class="py-1.5 px-2 border border-slate-200 font-medium text-slate-800 whitespace-nowrap">${st.name}</td>
+                        <td class="py-1.5 px-1 border border-slate-200 text-center">${st.jk}</td>
+                        ${dayCells}
+                        <td class="py-1.5 px-1.5 border border-slate-200 text-center font-bold text-emerald-700 bg-emerald-50/40">${sumH}</td>
+                        <td class="py-1.5 px-1.5 border border-slate-200 text-center font-bold text-amber-700 bg-amber-50/40">${sumS}</td>
+                        <td class="py-1.5 px-1.5 border border-slate-200 text-center font-bold text-blue-700 bg-blue-50/40">${sumI}</td>
+                        <td class="py-1.5 px-1.5 border border-slate-200 text-center font-bold text-rose-700 bg-rose-50/40">${sumA}</td>
+                        <td class="py-1.5 px-1.5 border border-slate-200 text-center font-bold text-slate-800">${pctHadir}%</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function exportMonthlyCSV() {
+            const yearMonth = document.getElementById("monthly-select").value;
+            const cls = state.currentClass;
+            const students = state.students[cls];
+            const weekdays = getDaysInMonth(yearMonth);
+
+            let csv = [];
+            csv.push(["DAFTAR HADIR BULANAN SMAN 2 PANGKEP"]);
+            csv.push([`Kelas: X.${cls.replace("X", "")}`, `Bulan: ${yearMonth}`, `Guru: Nurhaeda, S.Si., M.Si.`]);
+            csv.push([]);
+
+            const header = ["No", "NIS", "NISN", "Nama Murid", "JK", ...weekdays.map(d => `${d.dayNum}/${yearMonth.split("-")[1]}`), "Hadir", "Sakit", "Izin", "Alpa"];
+            csv.push(header.join(","));
+
+            students.forEach((st, idx) => {
+                let h = 0, s = 0, i = 0, a = 0;
+                const rowDays = weekdays.map(d => {
+                    if (!d.isEffective) return "LIBUR";
+                    const status = state.attendance[cls][d.dateStr]?.[idx]?.status || "-";
+                    if (status === "H") h++;
+                    if (status === "S") s++;
+                    if (status === "I") i++;
+                    if (status === "A") a++;
+                    return status;
+                });
+                csv.push([idx + 1, `"${st.nis}"`, `"${st.nisn}"`, `"${st.name}"`, st.jk, ...rowDays, h, s, i, a].join(","));
+            });
+
+            const blob = new Blob([csv.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Rekap_Absensi_SMAN2Pangkep_${cls}_${yearMonth}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast("File rekap bulanan (CSV/Excel) berhasil diunduh.");
+        }
+
+        // =========================================================================
+        // 10. RENDER KALENDER PENDIDIKAN & MANAJEMEN MURID
+        // =========================================================================
+        function renderKaldikTab() {
+            const summaryBody = document.getElementById("kaldik-summary-body");
+            summaryBody.innerHTML = KALDIK_MONTHLY_SUMMARY.map(item => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-2.5 border border-slate-200 font-semibold ${item.sem === 'Gasal' ? 'text-emerald-700' : 'text-teal-700'}">${item.sem}</td>
+                    <td class="p-2.5 border border-slate-200 font-bold text-slate-800">${item.bulan}</td>
+                    <td class="p-2.5 border border-slate-200 text-center font-semibold">${item.efektif}</td>
+                    <td class="p-2.5 border border-slate-200 text-center text-slate-600">${item.khusus}</td>
+                    <td class="p-2.5 border border-slate-200 text-center font-bold bg-emerald-50 text-emerald-800">${item.total}</td>
+                    <td class="p-2.5 border border-slate-200 text-slate-600">${item.ket}</td>
+                </tr>
+            `).join("");
+
+            const eventsGrid = document.getElementById("kaldik-events-grid");
+            const allEvents = [
+                { date: "13 Juli 2026", title: "Hari Pertama Masuk Sekolah TA 2026/2027", type: "agenda" },
+                { date: "13 - 17 Juli 2026", title: "Masa Pengenalan Lingkungan Sekolah (MPLS)", type: "agenda" },
+                { date: "17 Agustus 2026", title: "Libur Umum / Upacara HUT Kemerdekaan RI ke-81", type: "libur" },
+                { date: "25 Agustus 2026", title: "Libur Umum (Maulid Nabi Muhammad SAW)", type: "libur" },
+                { date: "26 Okt - 5 Nov 2026", title: "Tes Kemampuan Akademik (TKA) Jenjang SMA", type: "agenda" },
+                { date: "18 Desember 2026", title: "Penyerahan Buku Laporan Hasil Belajar Semester Gasal", type: "agenda" },
+                { date: "21 Des 2026 - 1 Jan 2027", title: "Libur Akhir Semester Gasal, Cuti Bersama & Natal", type: "libur" },
+                { date: "5 Januari 2027", title: "Libur Umum (Isra' Mi'raj Nabi Muhammad SAW 1448 H)", type: "libur" },
+                { date: "10 Februari 2027", title: "Libur Perkiraan Awal Puasa Ramadhan 1448 H", type: "libur" },
+                { date: "8 - 13 Maret 2027", title: "Libur Umum Hari Raya Nyepi & Idul Fitri 1448 H", type: "libur" },
+                { date: "18 Juni 2027", title: "Penyerahan Buku Laporan Hasil Belajar Semester Genap", type: "agenda" },
+                { date: "21 Juni - 9 Juli 2027", title: "Libur Akhir Semester Genap / Akhir Tahun Ajaran", type: "libur" }
+            ];
+
+            eventsGrid.innerHTML = allEvents.map(ev => `
+                <div class="p-3 rounded-xl border ${ev.type === 'libur' ? 'bg-rose-50/70 border-rose-200' : 'bg-emerald-50/70 border-emerald-200'} flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-bold ${ev.type === 'libur' ? 'text-rose-700' : 'text-emerald-700'}">${ev.date}</div>
+                        <div class="text-xs sm:text-sm font-medium text-slate-800 mt-0.5">${ev.title}</div>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${ev.type === 'libur' ? 'bg-rose-200 text-rose-800' : 'bg-emerald-200 text-emerald-800'}">
+                        ${ev.type === 'libur' ? 'Libur' : 'Agenda'}
+                    </span>
+                </div>
+            `).join("");
+        }
+
+        function renderManageStudents() {
+            const cls = state.currentClass;
+            const students = state.students[cls];
+            const tbody = document.getElementById("manage-students-body");
+
+            tbody.innerHTML = students.map((st, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2 px-3 text-center text-slate-500">${idx + 1}</td>
+                    <td class="py-2 px-3 font-mono text-xs">${st.nis || "-"}</td>
+                    <td class="py-2 px-3 font-mono text-xs">${st.nisn || "-"}</td>
+                    <td class="py-2 px-3 font-semibold text-slate-800">${st.name}</td>
+                    <td class="py-2 px-3 text-center font-bold">${st.jk}</td>
+                    <td class="py-2 px-3 text-center">
+                        <button onclick="deleteStudent(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-semibold px-2 py-1 rounded hover:bg-rose-50" title="Hapus Murid">
+                            <i class="fa-solid fa-trash-can"></i> Hapus
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function addSingleStudent(e) {
+            e.preventDefault();
+            const nis = document.getElementById("new-nis").value.trim();
+            const nisn = document.getElementById("new-nisn").value.trim();
+            const name = document.getElementById("new-name").value.trim().toUpperCase();
+            const jk = document.getElementById("new-jk").value;
+
+            if (!name) return;
+            state.students[state.currentClass].push({ nis, nisn, name, jk });
+            document.getElementById("new-nis").value = "";
+            document.getElementById("new-nisn").value = "";
+            document.getElementById("new-name").value = "";
+
+            saveState();
+            renderClassButtons();
+            renderManageStudents();
+            showToast(`Murid "${name}" berhasil ditambahkan.`);
+        }
+
+        function deleteStudent(idx) {
+            const cls = state.currentClass;
+            const removed = state.students[cls].splice(idx, 1);
+            saveState();
+            renderClassButtons();
+            renderManageStudents();
+            if (removed.length) showToast(`Murid "${removed[0].name}" dihapus.`);
+        }
+
+        function openBulkImportModal() {
+            document.getElementById("modal-class-name").textContent = "X." + state.currentClass.replace("X", "");
+            document.getElementById("bulk-textarea").value = "";
+            document.getElementById("bulk-modal").classList.remove("hidden");
+        }
+
+        function closeBulkImportModal() {
+            document.getElementById("bulk-modal").classList.add("hidden");
+        }
+
+        function processBulkImport() {
+            const raw = document.getElementById("bulk-textarea").value.trim();
+            if (!raw) return;
+            const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+            const parsed = [];
+
+            lines.forEach(line => {
+                const parts = line.split(/[;\t,]/).map(p => p.trim());
+                if (parts.length >= 4) {
+                    parsed.push({ nis: parts[0], nisn: parts[1], name: parts[2].toUpperCase(), jk: parts[3].toUpperCase() === "P" ? "P" : "L" });
+                } else if (parts.length === 2) {
+                    parsed.push({ nis: "", nisn: "", name: parts[0].toUpperCase(), jk: parts[1].toUpperCase() === "P" ? "P" : "L" });
+                } else if (parts.length === 1) {
+                    parsed.push({ nis: "", nisn: "", name: parts[0].toUpperCase(), jk: "L" });
+                }
+            });
+
+            if (parsed.length > 0) {
+                state.students[state.currentClass] = parsed;
+                saveState();
+                renderClassButtons();
+                renderManageStudents();
+                closeBulkImportModal();
+                showToast(`${parsed.length} murid berhasil diimpor ke kelas X.${state.currentClass.replace("X", "")}.`);
+            }
+        }
+
+        // =========================================================================
+        // 11. INISIALISASI SAAT HALAMAN DIMUAT
+        // =========================================================================
+        window.addEventListener("DOMContentLoaded", async () => {
+            loadState();
+            await initMaterialsDB();
+
+            const dateInput = document.getElementById("attendance-date");
+            dateInput.value = state.currentDate;
+            dateInput.addEventListener("change", (e) => {
+                if (e.target.value) {
+                    state.currentDate = e.target.value;
+                    renderDailyView();
+                }
+            });
+
+            renderClassButtons();
+            renderDailyView();
+        });
+    </script>
+</body>
+</html>
